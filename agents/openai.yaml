@@ -1,0 +1,7 @@
+interface:
+  display_name: "Dispatches"
+  short_description: "Maintain daily branch-scoped dispatch records"
+  default_prompt: "Use $dispatches to create or update today's `.agents/dispatches/<date>-<branch>.md` entry."
+
+policy:
+  allow_implicit_invocation: true
