@@ -20,9 +20,19 @@ Also use it whenever the user brings in plan documents or asks for new planning 
 3. At the top of that file, maintain an `## Editor's Note` that explains:
    - what this session is trying to do
    - what changed since the previous dispatch
+   - what relevant repo-level movement happened since the previous dispatch, even if there was no active development on this branch
    - whether this entry supersedes or refines earlier thinking
-4. Keep the dispatch focused on intent and interpretation, not a mechanical changelog.
+4. Write the note like a concise captain's log: it should put the work in context, not mirror the diff.
 5. If commits happen during the session, update the dispatch so the intent behind the work stays in sync with the branch.
+
+## Bootstrapping or migration
+
+When a repository first adopts dispatches, or when older plan files need to be absorbed:
+
+- reconstruct prior sessions from the original file timestamps and branch context when possible
+- create one dispatch file per meaningful day and branch, even if the current chat thread spans multiple days
+- fold the full contents of legacy plan or diary documents into the matching dispatch entries
+- remove the standalone source documents after their contents have been captured
 
 ## Imported plans
 
@@ -38,7 +48,7 @@ Do not leave stray plan files in the repo once they have been captured in the di
 
 - be concise
 - explain how to interpret the session, not every code edit
-- mention relevant repo-level changes since the previous entry, such as merged PRs, version bumps, or new constraints
+- mention relevant repo-level changes since the previous entry, such as merged PRs, version bumps, new constraints, or other passive movement on the base branch
 - if a later session changes direction, say so explicitly in the newer dispatch
 
 ## Repository expectations
