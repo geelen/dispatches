@@ -25,14 +25,12 @@ Also use it whenever the user brings in plan documents or asks for new planning 
 4. Write the note like a concise captain's log: it should put the work in context, not mirror the diff.
 5. If commits happen during the session, update the dispatch so the intent behind the work stays in sync with the branch.
 
-## Bootstrapping or migration
+## Starting a repository
 
-When a repository first adopts dispatches, or when older plan files need to be absorbed:
+When a repository first adopts dispatches:
 
-- reconstruct prior sessions from the original file timestamps and branch context when possible
 - create one dispatch file per meaningful day and branch, even if the current chat thread spans multiple days
-- fold the full contents of legacy plan or diary documents into the matching dispatch entries
-- remove the standalone source documents after their contents have been captured
+- reconstruct prior sessions from available timestamps and branch context when that history matters
 
 ## Imported plans
 
