@@ -1,5 +1,5 @@
 {
-  "name": "dispatches",
+  "name": "daily-dispatches",
   "version": "0.1.0",
   "description": "Shareable agent skill and export CLI for .agents/dispatches session records",
   "bin": {
