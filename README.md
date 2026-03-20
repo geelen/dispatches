@@ -36,13 +36,7 @@ The repository is structured as a root-level skill so current `skills` tooling c
 npx skills add <owner>/dispatches
 ```
 
-It is also publishable to npm as `dispatches`. The package includes a small helper CLI:
-
-```bash
-dispatches verify
-dispatches path
-dispatches export ./some-directory
-```
+It is also publishable to npm as `dispatches`. The package only ships the skill files needed by tooling and consumers that prefer npm distribution.
 
 On this machine, npm cache permissions required using a temporary cache during verification and publish:
 

@@ -1,16 +1,15 @@
 ---
 name: dispatches
-description: Use this skill for implementation sessions that materially change code or other repo artifacts to maintain `.agents/dispatches/<date>-<branch>.md` as the canonical chronological record of intent, context, imported plans, and session-level interpretation.
+description: ALWAYS use this skill for implementation sessions that materially change code, tests, config, docs, or other repository artifacts to keep `.agents/dispatches/<date>-<branch>.md` current as it's the canonical chronological record of intent, context shifts, imported plans for this project.
 ---
 
 # Daily Dispatches
 
-This repository uses `.agents/dispatches` instead of standalone plan files.
-This skill is the authoritative source for how dispatches work in this repository; `AGENTS.md` and `CLAUDE.md` should only point here.
+This repository uses `.agents/dispatches` as the authoritative source for how dispatches work in this repository.
 
 ## When to use this skill
 
-Use this skill only for sessions that materially change code or other repository artifacts that should travel with the branch, such as source, tests, config, or durable implementation docs.
+ALWAYS use this skill for sessions that materially change code or other repository artifacts that should travel with the branch, such as source, tests, config, or durable implementation docs.
 Do not use it for pure research, browsing, Q&A, or advisory sessions that leave the codebase unchanged apart from the dispatch itself.
 If a session starts as research and later turns into implementation, start using the skill at the point the repo work begins.
 Also use it when the user brings in plan documents or asks for planning artifacts that are part of an implementation session.
@@ -43,7 +42,7 @@ If the plan is exploratory only and no implementation work is happening, do not 
 - Be concise.
 - Explain how to interpret the session, not every code edit.
 - Mention relevant repo-level changes since the previous entry, such as merged PRs, version bumps, or new constraints.
-- If a later session changes direction, say so explicitly in the newer dispatch.
+- Today's dispatch can be fully rewritten at any point. They're a single summary of the day, not a play-by-play.
 
 ## Repository expectations
 
