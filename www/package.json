@@ -8,21 +8,18 @@
   "scripts": {
     "dev": "astro dev",
     "build:astro": "ASTRO_TELEMETRY_DISABLED=1 astro build",
-    "build:git-http": "node ./scripts/build-git-http-assets.mjs",
-    "build": "npm run build:astro && npm run build:git-http",
+    "build:skills": "node ./scripts/build-skill-assets.mjs",
+    "build": "npm run build:astro && npm run build:skills",
     "preview": "astro preview",
     "preview:cloudflare": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "test:node": "vitest --run --config vitest.config.ts",
-    "test:workers": "WRANGLER_LOG_PATH=.wrangler/logs vitest --run --config vitest.workers.config.ts",
-    "test": "npm run test:node && npm run test:workers",
+    "test": "vitest --run --config vitest.config.ts",
     "astro": "astro"
   },
   "dependencies": {
     "astro": "^6.0.6"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.13.3",
     "skills": "^1.4.6",
     "vitest": "^4.1.1",
     "wrangler": "^4.75.0"

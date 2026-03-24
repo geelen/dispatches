@@ -7,10 +7,10 @@ import {
   FIXTURE_SKILL_NAME,
   createPublishedFixtureAssets,
 } from "./helpers/fixture-repo.mjs";
-import { startLocalWorkerServer } from "./helpers/local-worker-server.mjs";
-import { runGit } from "../scripts/lib/publish-git-http-assets.mjs";
+import { startLocalAssetServer } from "./helpers/local-asset-server.mjs";
 
 const skillsCliPath = join(process.cwd(), "node_modules", ".bin", "skills");
+const cleanups = [];
 
 async function runCommand(command, args, options = {}) {
   const { cwd, env } = options;
@@ -55,8 +55,6 @@ async function runCommand(command, args, options = {}) {
   });
 }
 
-const cleanups = [];
-
 afterEach(async () => {
   while (cleanups.length > 0) {
     const cleanup = cleanups.pop();
@@ -64,78 +62,23 @@ afterEach(async () => {
   }
 });
 
-describe("git-over-http flows", () => {
-  it("supports ls-remote and clone without smart RPC POSTs", async () => {
-    const fixture = await createPublishedFixtureAssets();
-    cleanups.push(fixture.cleanup);
-
-    const server = await startLocalWorkerServer(fixture.assetsDir);
-    cleanups.push(server.close);
-
-    const cloneRoot = await mkdtemp(join(tmpdir(), "dispatches-clone-"));
-    cleanups.push(() => rm(cloneRoot, { recursive: true, force: true }));
-    const clonePath = join(cloneRoot, "repo");
-
-    const lsRemote = await runGit(["ls-remote", server.baseUrl]);
-    expect(lsRemote.stdout).toContain("refs/heads/main");
-    expect(lsRemote.stdout).toContain("refs/tags/v1.0.0");
-
-    await runGit(["clone", server.baseUrl, clonePath]);
-
-    const headBranch = await runGit([
-      "-C",
-      clonePath,
-      "rev-parse",
-      "--abbrev-ref",
-      "HEAD",
-    ]);
-    const latestCommit = await runGit(["-C", clonePath, "log", "-1", "--oneline"]);
-    const skillFile = await readFile(
-      join(clonePath, "skills", FIXTURE_SKILL_NAME, "SKILL.md"),
-      "utf8",
-    );
-
-    expect(headBranch.stdout).toBe("main");
-    expect(latestCommit.stdout.length).toBeGreaterThan(0);
-    expect(skillFile).toContain("name: hello-world");
-    expect(server.requests[0]).toMatchObject({
-      method: "GET",
-      pathname: "/info/refs",
-      search: "?service=git-upload-pack",
-    });
-    expect(
-      server.requests.some(
-        (request) =>
-          request.method === "POST" &&
-          (request.pathname === "/git-upload-pack" ||
-            request.pathname === "/git-receive-pack"),
-      ),
-    ).toBe(false);
-  });
-
+describe("well-known skills flow", () => {
   it("supports the public skills CLI against the published endpoint", async () => {
     const fixture = await createPublishedFixtureAssets();
     cleanups.push(fixture.cleanup);
 
-    const server = await startLocalWorkerServer(fixture.assetsDir);
+    const server = await startLocalAssetServer(fixture.assetsDir);
     cleanups.push(server.close);
 
     const projectRoot = await mkdtemp(join(tmpdir(), "dispatches-skills-"));
     cleanups.push(() => rm(projectRoot, { recursive: true, force: true }));
 
-    let listResult;
+    const listResult = await runCommand(
+      skillsCliPath,
+      ["add", server.baseUrl, "--list"],
+      { cwd: process.cwd() },
+    );
 
-    try {
-      listResult = await runCommand(
-        skillsCliPath,
-        ["add", server.baseUrl, "--list"],
-        { cwd: process.cwd() },
-      );
-    } catch (error) {
-      throw new Error(
-        `${error instanceof Error ? error.message : String(error)}\nrequests:\n${JSON.stringify(server.requests, null, 2)}`,
-      );
-    }
     expect(listResult.stdout).toContain(FIXTURE_ROOT_SKILL_NAME);
     expect(listResult.stdout).toContain(FIXTURE_SKILL_NAME);
 

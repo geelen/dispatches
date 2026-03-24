@@ -1,11 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import {
-  createPublishedGitRepository,
-  publishGitHttpAssets,
-  runGit,
-} from "../../scripts/lib/publish-git-http-assets.mjs";
+import { publishWellKnownSkillsAssets } from "../../scripts/lib/publish-well-known-skills.mjs";
 
 export const FIXTURE_SKILL_NAME = "hello-world";
 export const FIXTURE_ROOT_SKILL_NAME = "fixture-root";
@@ -56,7 +52,7 @@ Use this skill for smoke-testing skills installation.
   );
   await writeFile(
     join(repoRoot, "skills", FIXTURE_SKILL_NAME, "examples.md"),
-    "# Examples\n\nStart with the simplest possible instruction set.\n",
+    "# Examples\n\nStart with the simplest possible instruction set.\n\n- hello-world\n- smoke-test\n",
     "utf8",
   );
 }
@@ -67,31 +63,6 @@ export async function createFixtureSourceRepository() {
 
   await mkdir(repoRoot, { recursive: true });
   await writeFixtureFiles(repoRoot);
-
-  await runGit(["init", "--initial-branch=main"], { cwd: repoRoot });
-  await runGit(["config", "user.name", "dispatches-tests"], { cwd: repoRoot });
-  await runGit(["config", "user.email", "dispatches-tests@example.invalid"], {
-    cwd: repoRoot,
-  });
-
-  await runGit(["add", "README.md", "SKILL.md", "references"], { cwd: repoRoot });
-  await runGit(["commit", "-m", "chore: initialize fixture"], { cwd: repoRoot });
-
-  await runGit(["add", "skills"], { cwd: repoRoot });
-  await runGit(["commit", "-m", "feat: add hello-world skill"], {
-    cwd: repoRoot,
-  });
-  await runGit(["tag", "v1.0.0"], { cwd: repoRoot });
-
-  await writeFile(
-    join(repoRoot, "skills", FIXTURE_SKILL_NAME, "examples.md"),
-    "# Examples\n\nStart with the simplest possible instruction set.\n\n- hello-world\n- smoke-test\n",
-    "utf8",
-  );
-  await runGit(["add", "skills/hello-world/examples.md"], { cwd: repoRoot });
-  await runGit(["commit", "-m", "docs: expand fixture examples"], {
-    cwd: repoRoot,
-  });
 
   return {
     tempDir,
@@ -113,7 +84,7 @@ export async function createPublishedFixtureAssets() {
     "utf8",
   );
 
-  await publishGitHttpAssets({
+  await publishWellKnownSkillsAssets({
     repoRoot: fixture.repoRoot,
     outputDir: assetsDir,
   });
@@ -121,22 +92,5 @@ export async function createPublishedFixtureAssets() {
   return {
     ...fixture,
     assetsDir,
-  };
-}
-
-export async function createPublishedFixtureRepository() {
-  const fixture = await createFixtureSourceRepository();
-  const published = await createPublishedGitRepository({
-    repoRoot: fixture.repoRoot,
-  });
-
-  return {
-    ...fixture,
-    bareDir: published.bareDir,
-    snapshotRoot: published.snapshotRoot,
-    async cleanup() {
-      await rm(published.tempDir, { recursive: true, force: true });
-      await fixture.cleanup();
-    },
   };
 }
