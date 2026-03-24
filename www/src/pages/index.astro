@@ -1,0 +1,254 @@
+---
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import "../styles/global.css";
+
+const readmePath = resolve(process.cwd(), "../README.md");
+const readmeSource = (await readFile(readmePath, "utf8")).trimEnd();
+const readmeLines = readmeSource.split("\n").length;
+const readmeWords = readmeSource.match(/\S+/g)?.length ?? 0;
+
+const sample = (index, salt = 0) => {
+  const wave = Math.sin(index * 127.1 + salt * 311.7) * 43758.5453123;
+  return wave - Math.floor(wave);
+};
+
+const stars = Array.from({ length: 170 }, (_, index) => {
+  const top = (sample(index, 1) * 100).toFixed(2);
+  const origin = (sample(index, 2) * 160 - 30).toFixed(2);
+  const size = (0.05 + sample(index, 3) * 0.2).toFixed(3);
+  const travel = (14 + sample(index, 4) * 18).toFixed(2);
+  const delay = (sample(index, 5) * 26).toFixed(2);
+  const twinkle = (2.4 + sample(index, 6) * 6).toFixed(2);
+  const twinkleDelay = (sample(index, 7) * 9).toFixed(2);
+  const opacity = (0.18 + sample(index, 8) * 0.82).toFixed(2);
+  const blur = sample(index, 9) > 0.88 ? "0.08" : "0";
+
+  return `--top:${top}%; --origin:${origin}vw; --size:${size}rem; --travel:${travel}s; --delay:-${delay}s; --twinkle:${twinkle}s; --twinkle-delay:-${twinkleDelay}s; --opacity:${opacity}; --blur:${blur}rem;`;
+});
+
+const streaks = Array.from({ length: 56 }, (_, index) => {
+  const top = (sample(index, 10) * 100).toFixed(2);
+  const origin = (sample(index, 11) * 150 - 24).toFixed(2);
+  const length = (3 + sample(index, 12) * 10).toFixed(2);
+  const travel = (6 + sample(index, 13) * 9).toFixed(2);
+  const delay = (sample(index, 14) * 18).toFixed(2);
+  const angle = (-1.4 + sample(index, 15) * 2.8).toFixed(2);
+  const opacity = (0.26 + sample(index, 16) * 0.58).toFixed(2);
+
+  return `--top:${top}%; --origin:${origin}vw; --length:${length}rem; --travel:${travel}s; --delay:-${delay}s; --angle:${angle}deg; --opacity:${opacity};`;
+});
+
+const flares = Array.from({ length: 12 }, (_, index) => {
+  const top = (8 + sample(index, 17) * 84).toFixed(2);
+  const left = (sample(index, 18) * 100).toFixed(2);
+  const size = (0.8 + sample(index, 19) * 2.2).toFixed(2);
+  const hue = Math.round(180 + sample(index, 20) * 80);
+  const opacity = (0.06 + sample(index, 21) * 0.18).toFixed(2);
+
+  return `--top:${top}%; --left:${left}%; --flare-size:${size}rem; --hue:${hue}; --opacity:${opacity};`;
+});
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="dispatches.dev renders the repository README as a dramatic incoming transmission."
+    />
+    <title>dispatches.dev</title>
+  </head>
+  <body>
+    <main class="scene">
+      <div class="space" aria-hidden="true">
+        <div class="space__flares">
+          {flares.map((style) => <span class="space__flare" style={style}></span>)}
+        </div>
+        <div class="space__streaks">
+          {streaks.map((style) => <span class="space__streak" style={style}></span>)}
+        </div>
+        <div class="space__stars">
+          {stars.map((style) => <span class="space__star" style={style}></span>)}
+        </div>
+      </div>
+
+      <section class="hud" aria-label="Transmission status">
+        <p class="hud__eyebrow">Dispatch Signal // README Uplink</p>
+        <h1 class="hud__title">dispatches.dev</h1>
+        <p class="hud__copy">
+          A starship drifts in silence while the project explains itself.
+        </p>
+      </section>
+
+      <div class="ship-entry" aria-hidden="true">
+        <div class="ship-hover">
+          <div class="ship-bloom"></div>
+          <svg class="starship" viewBox="0 0 980 420" role="presentation">
+            <g class="ship-shadow">
+              <polygon points="176,253 316,191 568,182 885,196 805,244 586,265 334,271" />
+            </g>
+
+            <g class="ship-engine-glow">
+              <ellipse cx="177" cy="190" rx="108" ry="28" />
+              <ellipse cx="844" cy="165" rx="122" ry="31" />
+            </g>
+
+            <g class="ship-facets">
+              <polygon class="facet facet-deep" points="154,178 270,151 349,161 247,191" />
+              <polygon class="facet facet-mid" points="247,191 349,161 420,172 298,210" />
+              <polygon class="facet facet-light" points="420,172 558,161 622,176 491,207" />
+              <polygon class="facet facet-shadow" points="298,210 491,207 599,201 468,238 304,243" />
+              <polygon class="facet facet-deep" points="599,201 742,193 860,176 779,216 641,226" />
+              <polygon class="facet facet-light" points="196,214 313,186 364,194 260,227" />
+              <polygon class="facet facet-mid" points="364,194 476,190 539,199 424,228" />
+              <polygon class="facet facet-shadow" points="539,199 659,191 736,198 622,228" />
+              <polygon class="facet facet-light" points="736,198 831,181 878,187 792,211" />
+              <polygon class="facet facet-deep" points="301,153 408,123 566,118 624,137 488,155 349,161" />
+              <polygon class="facet facet-mid" points="338,110 434,88 536,89 620,111 548,126 418,126" />
+              <polygon class="facet facet-light" points="434,88 520,68 609,76 536,89" />
+              <polygon class="facet facet-accent" points="471,140 541,131 596,137 533,150" />
+              <polygon class="facet facet-shadow" points="457,154 530,149 585,157 517,171 454,168" />
+              <polygon class="facet facet-light" points="518,171 620,159 698,169 599,193" />
+              <polygon class="facet facet-mid" points="624,137 699,121 812,126 735,149" />
+              <polygon class="facet facet-shadow" points="735,149 812,126 918,132 846,159" />
+              <polygon class="facet facet-light" points="134,204 171,193 229,197 193,212" />
+              <polygon class="facet facet-accent" points="140,175 227,155 255,160 173,182" />
+              <polygon class="facet facet-mid" points="760,133 855,115 910,120 828,142" />
+              <polygon class="facet facet-accent" points="768,166 862,150 905,154 822,176" />
+              <polygon class="facet facet-light" points="427,232 520,225 576,233 486,251" />
+              <polygon class="facet facet-shadow" points="486,251 576,233 690,227 606,251 513,260" />
+              <polygon class="facet facet-mid" points="315,243 427,232 486,251 396,265 298,261" />
+              <polygon class="facet facet-deep" points="606,251 690,227 812,217 741,243 653,254" />
+              <polygon class="facet facet-light" points="250,154 289,140 340,145 306,158" />
+              <polygon class="facet facet-light" points="672,178 744,165 785,170 717,187" />
+              <polygon class="facet facet-shadow" points="540,109 615,101 659,108 591,121" />
+            </g>
+
+            <g class="ship-ribs">
+              <line x1="364" y1="194" x2="356" y2="159" />
+              <line x1="478" y1="190" x2="489" y2="155" />
+              <line x1="540" y1="199" x2="533" y2="150" />
+              <line x1="624" y1="137" x2="620" y2="176" />
+              <line x1="736" y1="198" x2="735" y2="149" />
+              <line x1="298" y1="210" x2="304" y2="243" />
+              <line x1="468" y1="238" x2="454" y2="168" />
+              <line x1="606" y1="251" x2="599" y2="193" />
+            </g>
+
+            <g class="ship-engines">
+              <polygon class="engine-body" points="84,173 150,160 242,164 177,191" />
+              <polygon class="engine-core" points="93,180 147,170 218,173 166,188" />
+              <polygon class="engine-body" points="747,145 828,132 944,135 868,160" />
+              <polygon class="engine-core" points="756,151 821,142 910,145 849,159" />
+            </g>
+
+            <g class="ship-markings">
+              <path d="M391 140 L465 126 L545 126" />
+              <path d="M344 174 L436 172 L512 176" />
+              <path d="M628 154 L712 145 L803 146" />
+              <path d="M280 204 L337 188 L392 190" />
+              <path d="M575 212 L646 203 L714 205" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <section class="terminal-shell">
+        <header class="terminal-shell__header">
+          <div>
+            <p class="terminal-shell__kicker">Incoming Transmission</p>
+            <p class="terminal-shell__title">README.md // root signal</p>
+          </div>
+          <div class="terminal-shell__chips" aria-label="README stats">
+            <span>{readmeLines} lines</span>
+            <span>{readmeWords} words</span>
+            <span>build-time source</span>
+          </div>
+        </header>
+
+        <div class="terminal-viewport" data-terminal-viewport>
+          <pre class="terminal-output"><code data-terminal-output></code><span class="terminal-cursor" aria-hidden="true"></span></pre>
+        </div>
+
+        <p class="terminal-shell__note">
+          This screen reads <code>../README.md</code> during every Astro build, so a rebuild transmits the latest repository description.
+        </p>
+        <div class="sr-only">{readmeSource}</div>
+      </section>
+    </main>
+
+    <script is:inline define:vars={{ readmeSource }}>
+      const output = document.querySelector("[data-terminal-output]");
+      const viewport = document.querySelector("[data-terminal-viewport]");
+      const sourceText = readmeSource;
+
+      if (output instanceof HTMLElement && viewport instanceof HTMLElement) {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const finishImmediately = () => {
+          document.body.classList.add("scene-warp", "terminal-online", "typing-complete");
+          output.textContent = sourceText;
+          viewport.scrollTop = 0;
+        };
+
+        document.body.classList.add("scene-armed");
+
+        if (reducedMotion) {
+          finishImmediately();
+        } else {
+          window.setTimeout(() => {
+            document.body.classList.add("scene-warp");
+          }, 1300);
+
+          window.setTimeout(() => {
+            document.body.classList.add("terminal-online");
+          }, 1950);
+
+          window.setTimeout(() => {
+            let index = 0;
+
+            const tick = () => {
+              if (index >= sourceText.length) {
+                document.body.classList.add("typing-complete");
+                return;
+              }
+
+              index += 1;
+              output.textContent = sourceText.slice(0, index);
+              viewport.scrollTop = viewport.scrollHeight;
+
+              const character = sourceText[index - 1];
+              let pause = 19 + ((index % 7) * 4);
+
+              if (character === "\n") {
+                pause = 110;
+              } else if (character === "#" || character === "`") {
+                pause = 80;
+              } else if (".,;:".includes(character)) {
+                pause = 65;
+              }
+
+              window.setTimeout(() => {
+                window.requestAnimationFrame(tick);
+              }, pause);
+            };
+
+            output.textContent = "";
+            window.requestAnimationFrame(tick);
+          }, 2800);
+        }
+      }
+    </script>
+  </body>
+</html>
