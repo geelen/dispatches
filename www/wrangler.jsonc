@@ -2,8 +2,19 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "dispatches-dev",
   "compatibility_date": "2026-03-19",
+  "main": "./src/worker.ts",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/HEAD",
+      "/info/refs",
+      "/objects/*",
+      "/packed-refs",
+      "/refs/*",
+      "/git-upload-pack",
+      "/git-receive-pack"
+    ]
   },
   "routes": [
     {
