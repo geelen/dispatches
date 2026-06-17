@@ -1,28 +1,27 @@
 {
   "agent_id": "codex",
-  "change_unit": "human-renderings",
+  "change_unit": "project-replacement",
   "code_refs": [
-    "README.md",
-    "references/reviewer.md",
-    "examples/daily-dispatch.md",
-    "examples/ledger-history.jsonl",
-    "examples/pr-handover.md"
+    ".agents/dispatches/2026-03-19-main.md",
+    ".agents/dispatches/2026-03-20-main.md",
+    ".agents/skills/dispatches/SKILL.md",
+    "package.json",
+    ".gitignore",
+    "agents/openai.yaml"
   ],
-  "details": "README and reviewer guidance describe the synchronization and antagonistic-review contract; daily, PR, and JSONL examples are derived outputs.",
-  "event_id": "76bf4416-086c-495d-a18a-a4b234fce098",
-  "evidence": [
-    "scripts/handover.py daily, pr, and log renderers"
-  ],
+  "details": "The old branch diary, repository skill, and Node packaging are removed. The replacement keeps agent context outside the code tree and exposes generated human views instead.",
+  "event_id": "1918b3c6-29a4-453a-adb7-80425d63fcc0",
+  "evidence": [],
   "parent_event_ids": [
-    "59022395-8207-4e55-9c0d-01363ed1fb19"
+    "76bf4416-086c-495d-a18a-a4b234fce098"
   ],
   "resolution": "",
   "resolves_event_ids": [],
   "reviewed_remote_head": "",
   "schema_version": "0.1",
   "session_id": "019ed453-524a-7b43-a50c-f53b0c28e455",
-  "summary": "Document the review contract and regenerate human views from the canonical ledger",
-  "timestamp": "2026-06-17T07:33:11.311814Z",
-  "type": "implementation_note",
+  "summary": "Replace the flat-file dispatch package with the Handover ledger prototype",
+  "timestamp": "2026-06-17T07:33:33.204722Z",
+  "type": "decision",
   "visibility": "human-reviewable"
 }
