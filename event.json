@@ -2,19 +2,21 @@
   "agent_id": "codex",
   "change_unit": "cli",
   "code_refs": [
-    "scripts/handover.py",
     "tests/test_handover.py"
   ],
   "details": "",
-  "event_id": "4762a85f-09bd-4bb0-a75a-0f25840271d8",
-  "evidence": [],
+  "event_id": "448ba241-be7d-4974-912f-9358cbde344f",
+  "evidence": [
+    "python3 -m unittest discover -s tests -v",
+    "two-clone GitHub append race"
+  ],
   "parent_event_ids": [
-    "6fcdbce4-cffe-4fa8-bf9c-9b5260d83931"
+    "4762a85f-09bd-4bb0-a75a-0f25840271d8"
   ],
   "schema_version": "0.1",
   "session_id": "research-main",
-  "summary": "Build the prototype with Python standard library and Git plumbing only",
-  "timestamp": "2026-06-17T06:52:30.626770Z",
-  "type": "implementation_note",
+  "summary": "Local unit suite and concurrent remote append integration passed",
+  "timestamp": "2026-06-17T06:52:30.708965Z",
+  "type": "test_run",
   "visibility": "human-reviewable"
 }
