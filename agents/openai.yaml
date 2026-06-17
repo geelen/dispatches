@@ -1,0 +1,6 @@
+interface:
+  display_name: "Handover Ledger"
+  short_description: "Capture reviewable provenance while agents work"
+  default_prompt: "Use $handover-ledger while completing this repository task."
+policy:
+  allow_implicit_invocation: true
