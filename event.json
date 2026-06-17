@@ -1,23 +1,27 @@
 {
   "agent_id": "codex",
-  "change_unit": "skill-evaluation",
+  "change_unit": "concurrent-context",
   "code_refs": [
-    "SKILL.md",
     "scripts/handover.py",
-    "references/evaluation.md"
+    "tests/test_handover.py"
   ],
-  "details": "Version two retained perfect linkage and captured prompt changes/failures better, but cross-writer awareness, durable evidence, and noise filtering remained weak.",
-  "event_id": "3257868d-ef65-4f1c-9b1e-3fa7415721a3",
+  "details": "Fresh-agent trials and repeated antagonistic probes showed that Git ancestry alone did not prove context consumption. Remote reads now refuse to advance context, append requires the exact reviewed head, resolutions are typed and inspectable, and all local ref updates use expected-old comparisons.",
+  "event_id": "659b3971-5ffa-408b-bba8-56e30d7579c9",
   "evidence": [
-    "Three-agent concurrent branch and integration evaluation"
+    "11 focused unittest cases including two-writer, more-than-eight unseen events, and same-clone push-race probes"
   ],
   "parent_event_ids": [
-    "8b614303-bd28-4698-9562-60acb429985e"
+    "3257868d-ef65-4f1c-9b1e-3fa7415721a3"
   ],
+  "resolution": "changed",
+  "resolves_event_ids": [
+    "3257868d-ef65-4f1c-9b1e-3fa7415721a3"
+  ],
+  "reviewed_remote_head": "",
   "schema_version": "0.1",
   "session_id": "019ed453-524a-7b43-a50c-f53b0c28e455",
-  "summary": "Shared ledger writes remained coherent, but one concurrent agent failed to consume an overlapping specification event",
-  "timestamp": "2026-06-17T07:09:41.496134Z",
-  "type": "discovery",
+  "summary": "Require explicit reviewed-head acknowledgment while preserving every local and remote ledger tip",
+  "timestamp": "2026-06-17T07:32:03.287653Z",
+  "type": "decision",
   "visibility": "human-reviewable"
 }
