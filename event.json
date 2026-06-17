@@ -1,21 +1,19 @@
 {
   "agent_id": "codex",
-  "change_unit": "github-substrate",
+  "change_unit": "concurrency",
   "code_refs": [
     "scripts/handover.py"
   ],
-  "details": "",
-  "event_id": "1b2b4932-6b87-44c6-b5af-a83611d4447c",
-  "evidence": [
-    "git clone followed by show-ref and explicit fetch"
-  ],
+  "details": "Two independent clones successfully retained both concurrent events.",
+  "event_id": "46596aef-be53-44ca-aee1-abac160e3198",
+  "evidence": [],
   "parent_event_ids": [
-    "f617fb15-6cf5-4a98-9be9-4905bf903dca"
+    "1b2b4932-6b87-44c6-b5af-a83611d4447c"
   ],
   "schema_version": "0.1",
   "session_id": "research-main",
-  "summary": "Fresh clones do not fetch custom refs, but explicit fetch and ls-remote work",
-  "timestamp": "2026-06-17T06:52:30.405131Z",
-  "type": "discovery",
+  "summary": "Use expected-SHA force-with-lease and retry for remote appends",
+  "timestamp": "2026-06-17T06:52:30.474866Z",
+  "type": "decision",
   "visibility": "human-reviewable"
 }
