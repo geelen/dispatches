@@ -1,0 +1,15 @@
+{
+  "agent_id": "codex",
+  "change_unit": "",
+  "code_refs": [],
+  "details": "",
+  "event_id": "6c3c2452-9891-46ec-89c5-9b69c5bced23",
+  "evidence": [],
+  "parent_event_ids": [],
+  "schema_version": "0.1",
+  "session_id": "research-main",
+  "summary": "Initialize the provenance-ledger proof of concept",
+  "timestamp": "2026-06-17T06:52:30.218556Z",
+  "type": "ledger_initialized",
+  "visibility": "human-reviewable"
+}
