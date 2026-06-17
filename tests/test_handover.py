@@ -383,6 +383,34 @@ class HandoverTests(unittest.TestCase):
         self.assertIn("other.txt", review)
         self.assertIn("Commits missing handover trailers", review)
 
+    def test_review_maps_dotfiles_without_stripping_the_dot(self) -> None:
+        self.append_sample_events()
+        base = self.command("git", "rev-parse", "HEAD").stdout.strip()
+        (self.repo / ".config").write_text("mapped\n", encoding="utf-8")
+        self.command("git", "add", ".config")
+        self.command("git", "commit", "-q", "-m", "add mapped dotfile")
+        self.handover(
+            "append",
+            "--ref",
+            REF,
+            "--type",
+            "implementation_note",
+            "--summary",
+            "Add dotfile configuration",
+            "--code-ref",
+            ".config",
+        )
+        review = self.handover(
+            "review",
+            "--ref",
+            REF,
+            "--base",
+            base,
+        ).stdout
+        self.assertIn("Changed files without ledger code refs: none", review)
+        self.assertIn("Ledger code refs outside the diff: app.txt", review)
+        self.assertNotIn("Ledger code refs outside the diff: .config", review)
+
     def test_remote_writer_must_review_advanced_ledger(self) -> None:
         with tempfile.TemporaryDirectory() as root_value:
             root = pathlib.Path(root_value)

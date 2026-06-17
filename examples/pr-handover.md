@@ -1,7 +1,7 @@
 # Pull Request Handover
 
 Ledger: `refs/dispatches/v1/session/provenance-ledger-poc`
-Head: `a3a2f7ffe55ce8e84d6d44ebc5a3a72a1003dd69`
+Head: `c025c4c04857a8ad5342999539612bba6e050277`
 
 ## Summary
 
@@ -9,6 +9,7 @@ Head: `a3a2f7ffe55ce8e84d6d44ebc5a3a72a1003dd69`
 - Use expected-SHA force-with-lease and retry for remote appends
 - Make the skill implicit for every repository task but log only review-relevant context changes
 - Require explicit reviewed-head acknowledgment while preserving every local and remote ledger tip
+- Replace the flat-file dispatch package with the Handover ledger prototype
 
 ## Change Units
 
@@ -91,6 +92,19 @@ Head: `a3a2f7ffe55ce8e84d6d44ebc5a3a72a1003dd69`
   Evidence: scripts/handover.py daily, pr, and log renderers
   Code: README.md, references/reviewer.md, examples/daily-dispatch.md, examples/ledger-history.jsonl, examples/pr-handover.md
 
+### project-replacement
+
+- **decision** `project-replacement`: Replace the flat-file dispatch package with the Handover ledger prototype
+  The old branch diary, repository skill, and Node packaging are removed. The replacement keeps agent context outside the code tree and exposes generated human views instead.
+  Code: .agents/dispatches/2026-03-19-main.md, .agents/dispatches/2026-03-20-main.md, .agents/skills/dispatches/SKILL.md, package.json, .gitignore, agents/openai.yaml
+
+### review-mapping
+
+- **test_run** `review-mapping`: Dotfile code references remain exact and all twelve CLI tests pass
+  Path normalization removes only an explicit ./ prefix; leading dots in repository paths remain significant.
+  Evidence: python3 -m unittest discover -s tests -v: 12 passed
+  Code: scripts/handover.py, tests/test_handover.py
+
 ## Validation
 
 - **test_run** `cli`: Local unit suite and concurrent remote append integration passed
@@ -102,6 +116,10 @@ Head: `a3a2f7ffe55ce8e84d6d44ebc5a3a72a1003dd69`
 - **test_run** `final-validation`: Eleven CLI tests, Python compilation, diff checks, and official skill validation pass
   Evidence: python3 -m unittest discover -s tests -v: 11 passed, python3 -m py_compile scripts/handover.py, quick_validate.py: Skill is valid, SKILL.md: 184 words
   Code: SKILL.md, scripts/handover.py, tests/test_handover.py, references/evaluation.md
+- **test_run** `review-mapping`: Dotfile code references remain exact and all twelve CLI tests pass
+  Path normalization removes only an explicit ./ prefix; leading dots in repository paths remain significant.
+  Evidence: python3 -m unittest discover -s tests -v: 12 passed
+  Code: scripts/handover.py, tests/test_handover.py
 
 ## Review Focus
 

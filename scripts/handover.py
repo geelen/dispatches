@@ -647,7 +647,8 @@ def render_pr(ref: str, head: str, events: list[dict[str, Any]]) -> str:
 
 
 def code_ref_path(value: str) -> str:
-    return re.split(r"[:#]", value, maxsplit=1)[0].lstrip("./")
+    path = re.split(r"[:#]", value, maxsplit=1)[0]
+    return path[2:] if path.startswith("./") else path
 
 
 def parse_trailers(commit: str) -> dict[str, list[str]]:

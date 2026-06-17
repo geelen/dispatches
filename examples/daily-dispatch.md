@@ -1,7 +1,7 @@
 # Daily Dispatch: 2026-06-17
 
 Ledger: `refs/dispatches/v1/session/provenance-ledger-poc`
-Head: `a3a2f7ffe55ce8e84d6d44ebc5a3a72a1003dd69`
+Head: `c025c4c04857a8ad5342999539612bba6e050277`
 
 ## Intent And Decisions
 
@@ -19,6 +19,9 @@ Head: `a3a2f7ffe55ce8e84d6d44ebc5a3a72a1003dd69`
   Evidence: 11 focused unittest cases including two-writer, more-than-eight unseen events, and same-clone push-race probes
   Code: scripts/handover.py, tests/test_handover.py
   Resolves (changed): 3257868d-ef65-4f1c-9b1e-3fa7415721a3
+- **decision** `project-replacement`: Replace the flat-file dispatch package with the Handover ledger prototype
+  The old branch diary, repository skill, and Node packaging are removed. The replacement keeps agent context outside the code tree and exposes generated human views instead.
+  Code: .agents/dispatches/2026-03-19-main.md, .agents/dispatches/2026-03-20-main.md, .agents/skills/dispatches/SKILL.md, package.json, .gitignore, agents/openai.yaml
 
 ## Work And Evidence
 
@@ -51,6 +54,10 @@ Head: `a3a2f7ffe55ce8e84d6d44ebc5a3a72a1003dd69`
   README and reviewer guidance describe the synchronization and antagonistic-review contract; daily, PR, and JSONL examples are derived outputs.
   Evidence: scripts/handover.py daily, pr, and log renderers
   Code: README.md, references/reviewer.md, examples/daily-dispatch.md, examples/ledger-history.jsonl, examples/pr-handover.md
+- **test_run** `review-mapping`: Dotfile code references remain exact and all twelve CLI tests pass
+  Path normalization removes only an explicit ./ prefix; leading dots in repository paths remain significant.
+  Evidence: python3 -m unittest discover -s tests -v: 12 passed
+  Code: scripts/handover.py, tests/test_handover.py
 
 ## Review Attention
 
