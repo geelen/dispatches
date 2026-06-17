@@ -2,20 +2,20 @@
   "agent_id": "codex",
   "change_unit": "github-substrate",
   "code_refs": [
-    "references/protocol.md"
+    "scripts/handover.py"
   ],
   "details": "",
-  "event_id": "f617fb15-6cf5-4a98-9be9-4905bf903dca",
+  "event_id": "1b2b4932-6b87-44c6-b5af-a83611d4447c",
   "evidence": [
-    "GitHub REST refs API experiment in geelen/handover-ledger-lab-20260617"
+    "git clone followed by show-ref and explicit fetch"
   ],
   "parent_event_ids": [
-    "2b339406-95f6-4e2a-bd63-042c50cf7219"
+    "f617fb15-6cf5-4a98-9be9-4905bf903dca"
   ],
   "schema_version": "0.1",
   "session_id": "research-main",
-  "summary": "GitHub REST and gh api can create, read, list, update, and delete refs under refs/dispatches",
-  "timestamp": "2026-06-17T06:52:30.339772Z",
+  "summary": "Fresh clones do not fetch custom refs, but explicit fetch and ls-remote work",
+  "timestamp": "2026-06-17T06:52:30.405131Z",
   "type": "discovery",
   "visibility": "human-reviewable"
 }
