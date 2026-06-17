@@ -1,19 +1,23 @@
 {
   "agent_id": "codex",
-  "change_unit": "skill",
+  "change_unit": "baseline",
   "code_refs": [
+    "tests/test_handover.py",
     "SKILL.md"
   ],
-  "details": "Avoid routine command logging and private chain-of-thought; require compact conclusions with evidence.",
-  "event_id": "4464eb44-a450-4a01-8834-c057d411bc3c",
-  "evidence": [],
+  "details": "",
+  "event_id": "ed12e7d3-6b4e-48ad-a061-3f0ab70b2cfc",
+  "evidence": [
+    "python3 -m unittest discover -s tests -v",
+    "quick_validate.py via uv with PyYAML"
+  ],
   "parent_event_ids": [
-    "448ba241-be7d-4974-912f-9358cbde344f"
+    "4464eb44-a450-4a01-8834-c057d411bc3c"
   ],
   "schema_version": "0.1",
   "session_id": "research-main",
-  "summary": "Make the skill implicit for every repository task but log only review-relevant context changes",
-  "timestamp": "2026-06-17T06:54:38.208151Z",
-  "type": "decision",
+  "summary": "Prototype tests and official skill validation pass",
+  "timestamp": "2026-06-17T06:54:38.300512Z",
+  "type": "test_run",
   "visibility": "human-reviewable"
 }
