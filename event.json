@@ -1,25 +1,24 @@
 {
   "agent_id": "codex",
-  "change_unit": "review-mapping",
+  "change_unit": "evaluation-cleanup",
   "code_refs": [
-    "scripts/handover.py",
-    "tests/test_handover.py"
+    "references/evaluation.md"
   ],
-  "details": "Path normalization removes only an explicit ./ prefix; leading dots in repository paths remain significant.",
-  "event_id": "bb9e76f6-c3e5-47b5-b47d-71aea7d22282",
+  "details": "Both repositories are archived and labeled safe to delete; all local clones and the temporary installed skill were removed.",
+  "event_id": "c4a95284-09f6-43bf-96b3-609dfb32f1da",
   "evidence": [
-    "python3 -m unittest discover -s tests -v: 12 passed"
+    "GitHub PATCH archived=true succeeded; DELETE returned 403 requiring delete_repo OAuth scope"
   ],
   "parent_event_ids": [
-    "1918b3c6-29a4-453a-adb7-80425d63fcc0"
+    "bb9e76f6-c3e5-47b5-b47d-71aea7d22282"
   ],
   "resolution": "",
   "resolves_event_ids": [],
   "reviewed_remote_head": "",
   "schema_version": "0.1",
   "session_id": "019ed453-524a-7b43-a50c-f53b0c28e455",
-  "summary": "Dotfile code references remain exact and all twelve CLI tests pass",
-  "timestamp": "2026-06-17T07:34:09.690918Z",
-  "type": "test_run",
+  "summary": "Archive private evaluation repositories because the active credential lacks delete_repo scope",
+  "timestamp": "2026-06-17T07:35:15.828545Z",
+  "type": "environment_issue",
   "visibility": "human-reviewable"
 }
