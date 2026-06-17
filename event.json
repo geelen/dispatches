@@ -1,27 +1,25 @@
 {
   "agent_id": "codex",
-  "change_unit": "project-replacement",
+  "change_unit": "review-mapping",
   "code_refs": [
-    ".agents/dispatches/2026-03-19-main.md",
-    ".agents/dispatches/2026-03-20-main.md",
-    ".agents/skills/dispatches/SKILL.md",
-    "package.json",
-    ".gitignore",
-    "agents/openai.yaml"
+    "scripts/handover.py",
+    "tests/test_handover.py"
   ],
-  "details": "The old branch diary, repository skill, and Node packaging are removed. The replacement keeps agent context outside the code tree and exposes generated human views instead.",
-  "event_id": "1918b3c6-29a4-453a-adb7-80425d63fcc0",
-  "evidence": [],
+  "details": "Path normalization removes only an explicit ./ prefix; leading dots in repository paths remain significant.",
+  "event_id": "bb9e76f6-c3e5-47b5-b47d-71aea7d22282",
+  "evidence": [
+    "python3 -m unittest discover -s tests -v: 12 passed"
+  ],
   "parent_event_ids": [
-    "76bf4416-086c-495d-a18a-a4b234fce098"
+    "1918b3c6-29a4-453a-adb7-80425d63fcc0"
   ],
   "resolution": "",
   "resolves_event_ids": [],
   "reviewed_remote_head": "",
   "schema_version": "0.1",
   "session_id": "019ed453-524a-7b43-a50c-f53b0c28e455",
-  "summary": "Replace the flat-file dispatch package with the Handover ledger prototype",
-  "timestamp": "2026-06-17T07:33:33.204722Z",
-  "type": "decision",
+  "summary": "Dotfile code references remain exact and all twelve CLI tests pass",
+  "timestamp": "2026-06-17T07:34:09.690918Z",
+  "type": "test_run",
   "visibility": "human-reviewable"
 }
