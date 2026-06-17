@@ -3,20 +3,21 @@
   "change_unit": "skill-evaluation",
   "code_refs": [
     "SKILL.md",
+    "scripts/handover.py",
     "references/evaluation.md"
   ],
-  "details": "Antagonistic scores: coverage 1/2, precision 1/2, timing 1/2, evidence 1/2, linkage 2/2.",
-  "event_id": "8b614303-bd28-4698-9562-60acb429985e",
+  "details": "Version two retained perfect linkage and captured prompt changes/failures better, but cross-writer awareness, durable evidence, and noise filtering remained weak.",
+  "event_id": "3257868d-ef65-4f1c-9b1e-3fa7415721a3",
   "evidence": [
-    "Fresh parcel-quote build and isolated reviewer report"
+    "Three-agent concurrent branch and integration evaluation"
   ],
   "parent_event_ids": [
-    "ed12e7d3-6b4e-48ad-a061-3f0ab70b2cfc"
+    "8b614303-bd28-4698-9562-60acb429985e"
   ],
   "schema_version": "0.1",
   "session_id": "019ed453-524a-7b43-a50c-f53b0c28e455",
-  "summary": "Baseline skill achieved implicit triggering and perfect commit linkage but missed stale plan corrections and split decisions",
-  "timestamp": "2026-06-17T07:00:49.096607Z",
+  "summary": "Shared ledger writes remained coherent, but one concurrent agent failed to consume an overlapping specification event",
+  "timestamp": "2026-06-17T07:09:41.496134Z",
   "type": "discovery",
   "visibility": "human-reviewable"
 }
