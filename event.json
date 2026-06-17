@@ -1,15 +1,19 @@
 {
   "agent_id": "codex",
-  "change_unit": "",
-  "code_refs": [],
-  "details": "",
-  "event_id": "6c3c2452-9891-46ec-89c5-9b69c5bced23",
+  "change_unit": "protocol",
+  "code_refs": [
+    "references/protocol.md"
+  ],
+  "details": "Keep ledger commits outside the code tree; daily dispatches and PR handovers are derived views.",
+  "event_id": "2b339406-95f6-4e2a-bd63-042c50cf7219",
   "evidence": [],
-  "parent_event_ids": [],
+  "parent_event_ids": [
+    "6c3c2452-9891-46ec-89c5-9b69c5bced23"
+  ],
   "schema_version": "0.1",
   "session_id": "research-main",
-  "summary": "Initialize the provenance-ledger proof of concept",
-  "timestamp": "2026-06-17T06:52:30.218556Z",
-  "type": "ledger_initialized",
+  "summary": "Use custom Git refs as canonical storage and compile human renderings from low-level events",
+  "timestamp": "2026-06-17T06:52:30.278205Z",
+  "type": "plan_accepted",
   "visibility": "human-reviewable"
 }
