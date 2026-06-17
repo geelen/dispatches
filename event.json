@@ -1,22 +1,19 @@
 {
   "agent_id": "codex",
-  "change_unit": "cli",
+  "change_unit": "skill",
   "code_refs": [
-    "tests/test_handover.py"
+    "SKILL.md"
   ],
-  "details": "",
-  "event_id": "448ba241-be7d-4974-912f-9358cbde344f",
-  "evidence": [
-    "python3 -m unittest discover -s tests -v",
-    "two-clone GitHub append race"
-  ],
+  "details": "Avoid routine command logging and private chain-of-thought; require compact conclusions with evidence.",
+  "event_id": "4464eb44-a450-4a01-8834-c057d411bc3c",
+  "evidence": [],
   "parent_event_ids": [
-    "4762a85f-09bd-4bb0-a75a-0f25840271d8"
+    "448ba241-be7d-4974-912f-9358cbde344f"
   ],
   "schema_version": "0.1",
   "session_id": "research-main",
-  "summary": "Local unit suite and concurrent remote append integration passed",
-  "timestamp": "2026-06-17T06:52:30.708965Z",
-  "type": "test_run",
+  "summary": "Make the skill implicit for every repository task but log only review-relevant context changes",
+  "timestamp": "2026-06-17T06:54:38.208151Z",
+  "type": "decision",
   "visibility": "human-reviewable"
 }
