@@ -1,7 +1,7 @@
 # Pull Request Handover
 
 Ledger: `refs/dispatches/v1/session/provenance-ledger-poc`
-Head: `c025c4c04857a8ad5342999539612bba6e050277`
+Head: `44dc664e3807d40818d64fbdf6972a91ac875dd5`
 
 ## Summary
 
@@ -104,6 +104,13 @@ Head: `c025c4c04857a8ad5342999539612bba6e050277`
   Path normalization removes only an explicit ./ prefix; leading dots in repository paths remain significant.
   Evidence: python3 -m unittest discover -s tests -v: 12 passed
   Code: scripts/handover.py, tests/test_handover.py
+
+### evaluation-cleanup
+
+- **environment_issue** `evaluation-cleanup`: Archive private evaluation repositories because the active credential lacks delete_repo scope
+  Both repositories are archived and labeled safe to delete; all local clones and the temporary installed skill were removed.
+  Evidence: GitHub PATCH archived=true succeeded; DELETE returned 403 requiring delete_repo OAuth scope
+  Code: references/evaluation.md
 
 ## Validation
 

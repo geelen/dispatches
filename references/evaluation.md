@@ -47,4 +47,7 @@ displayed, and cross-unit resolutions remain visible for human verification.
 This does not prove that an agent's resolution is truthful. It makes the claim
 inspectable so a review agent can compare it with the pinned diff and evidence.
 
-The disposable repositories were removed after the measurements were captured.
+The disposable repositories were left private, archived, and labeled safe to
+delete after the measurements were captured. Their local clones and temporary
+installed skill were removed. The active GitHub credential lacked the separate
+`delete_repo` OAuth scope required for permanent deletion.
