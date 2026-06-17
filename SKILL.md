@@ -1,30 +1,20 @@
 ---
 name: handover-ledger
-description: Maintain the repository's append-only, human-reviewable provenance ledger during every planning, coding, debugging, testing, review, commit, and maintenance task. Use for all work in any repository with this skill installed, regardless of the user's prompt, so decisions and evidence are not lost.
+description: Maintain the repository's Git-only, append-only, human-reviewable provenance ledger. Use during every planning, coding, debugging, testing, review, commit, or maintenance task wherever installed, regardless of the prompt.
 ---
 
 # Handover Ledger
 
-Run this skill's `scripts/handover.py` from the repository root.
+Read `references/protocol.md` before work; sync and inspect unseen events.
 
-Start every task with `start --remote origin`; it creates or fetches the ledger
-and shows recent events. If `append` reports unseen events, review them, then
-retry with its `--reviewed-head` value after reconciling overlap.
+Append one concise event for any review-relevant plan/spec change, assumption,
+decision/rejection, discovery/fix, durable failure/result/environment limit, or
+risk. Use observed, immutable evidence; omit routine activity, secrets, private
+reasoning, and transient mistakes.
 
-Append promptly, one conclusion per event, for accepted plans/spec changes,
-assumptions, decisions, rejected approaches, discoveries, non-obvious fixes,
-meaningful failures/results, durable environment limits, and review risks.
+Before each commit, resync. Test every overlapping requirement before resolving
+it. Audit the final diff against the specification and ledger; correct stale or
+overclaimed events. Add linkage trailers.
 
-Use `user_spec_change` for requested behavior. Evidence must already exist:
-prefer immutable SHAs, paths, and exact commands/results including tested
-versions.
-
-For each overlapping event use
-`--resolves <event-id> --resolution <changed|confirmed|no-effect>`.
-
-Before attaching, run `review --base <base>` and correct stale plans, unmapped
-files, or unresolved risks. Omit transient failures unless they expose product
-risk.
-
-After each code commit run `attach --unit <unit>`; before handoff run `verify`.
-Record no secrets or private chain-of-thought.
+Before handoff, record validation/risks, ensure remote evidence is reachable,
+and verify linkage.
