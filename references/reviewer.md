@@ -18,15 +18,22 @@ PR base name after checkout.
 1. Verify the ledger chain and code-commit trailers deterministically.
 2. Compile events into change units, decisions, evidence, risks, and dead ends.
 3. Review the code independently. Ledger entries are claims, not authority.
-4. Check drift in both directions:
+4. Treat Git ancestry only as write ordering. Use `resolves_event_ids` and the
+   resolution text to assess whether a writer consumed overlapping context.
+5. Check drift in both directions:
    - a ledger claim unsupported by code or tests
    - changed code with no corresponding rationale
    - weakened or missing tests despite a recorded validation claim
    - a risk or failure recorded without later resolution
+   - a concurrent event serialized into the chain but never semantically
+     acknowledged
    - unrelated change units mixed in one commit
    - specification changes absent from the implementation
-5. Produce a high-level guide for a human reviewer, then attach concrete inline
+6. Produce a high-level guide for a human reviewer, then attach concrete inline
    findings to changed lines.
+
+Keep resolved warnings visible with the resolver's disposition and summary.
+Resolution suppresses an active warning; it does not erase the original claim.
 
 This follows the useful shape of the production reviewer in `/workspace/github`:
 exact diff checkout, separate untrusted context, schema-constrained model
@@ -64,6 +71,7 @@ the pinned diff, ledger, and generated guide. Ask it to disprove the guide:
 - Which changed behaviors are missing?
 - Which tests were weakened or overclaimed?
 - Which risks were normalized away?
+- Which resolution claims are merely ceremonial?
 - Which change units should be split or combined?
 
 The second pass should report disagreements, not rewrite the guide for style.

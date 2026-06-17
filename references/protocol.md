@@ -64,21 +64,36 @@ flowchart LR
   "details": "The controller lacks the complete order context.",
   "evidence": ["tests/test_checkout.py::test_discount_floor"],
   "code_refs": ["src/checkout.py:84"],
+  "resolves_event_ids": [],
+  "resolution": "",
+  "reviewed_remote_head": "",
   "visibility": "human-reviewable"
 }
 ```
 
 Event IDs remain stable across append retries. `parent_event_ids` and the Git
-commit parent are rebuilt against the latest head after a conflict.
+commit parent encode storage ancestry. They do not prove that the writer read
+or understood concurrent events. `resolves_event_ids` records an explicit
+semantic acknowledgment of prior events that overlap the current work.
+`resolution` is `changed`, `confirmed`, or `no-effect`.
+`reviewed_remote_head` records the exact concurrent head explicitly reviewed
+before an append. These three fields are optional when reading early 0.1
+events, but every newly written event includes them.
 
 ## Append Protocol
 
 For a remote append:
 
 1. Resolve and explicitly fetch the custom ref.
-2. Read the current event and create the next event with that parent.
-3. Create the blob, tree, and commit locally.
-4. Push with an explicit expected value:
+2. Compare the remote head with the locally observed head.
+3. If the remote advanced, preserve the local ref, display the unseen events
+   and exact remote head, and stop.
+4. The agent reviews the events and retries with
+   `--reviewed-head <exact-head>`. The writer then advances the local ref and
+   records that head in the new event.
+5. Read the current event and create the next event with that parent.
+6. Create the blob, tree, and commit locally.
+7. Push with an explicit expected value:
 
    ```bash
    git push \
@@ -86,13 +101,28 @@ For a remote append:
      origin <new-ledger-commit>:<ref>
    ```
 
-5. On stale information, fetch the new head, rebuild the commit, and retry.
-6. If a network result is ambiguous, search for the stable event ID before
+8. If the lease fails, fetch and display the unseen events, then stop for the
+   same reconciliation step.
+9. If a network result is ambiguous, search for the stable event ID before
    retrying.
 
 The lease is compare-and-swap. The new commit is also a descendant of the
 expected head, so normal fast-forward rules preserve every accepted event.
 Never use an unqualified `--force`.
+
+After reconciliation, the agent appends a fresh event and uses
+`resolves_event_ids` for each overlapping prior event, stating whether it
+changed, confirmed, or did not affect the implementation. The writer rejects
+unknown event IDs and missing dispositions before creating a commit.
+Cross-unit resolutions are valid for shared constraints and architecture
+effects. This separates "serialized after" from "informed by."
+
+`start --remote <remote>` is the synchronization boundary. It publishes a
+local-only chain when the remote is missing or behind, fast-forwards a local
+ref when the remote is ahead, and refuses divergent histories. When it advances
+the local ref, it prints every unseen event; its `--events` limit applies only
+when no synchronization occurred. Other remote-aware read commands refuse to
+advance a missing or lagging local ref.
 
 The GitHub REST update endpoint with `force: false` also rejected stale sibling
 commits in eight simultaneous races. It does not accept an explicit old SHA,
@@ -173,6 +203,10 @@ Relevant primary documentation:
   exact diff, tests, and repository state.
 - High event volume creates many small Git objects. Retention, compaction, and
   pagination need measurement before production use.
+- Concurrent writers should use separate clones or worktrees. If two processes
+  advance the same local ledger ref during one push, the prototype preserves
+  both tips and reports the accepted remote SHA, but leaves explicit divergence
+  reconciliation to the operator.
 
 ## Validation Policy
 
@@ -185,6 +219,10 @@ A pre-push or PR check should:
 5. identify changed files with no rationale and claims with no supporting diff
 6. fail on unresolved test failures or acknowledged risks unless explicitly
    waived
+7. verify each resolution points backward to an existing event and inspect
+   whether overlapping concurrent events received a semantic resolution,
+   including valid cross-unit effects
+8. keep resolved warnings visible with their disposition and resolving claim
 
 The ledger is append-only by convention and writer protocol, not by GitHub
 server-side protection. Production deployment should use a narrowly scoped

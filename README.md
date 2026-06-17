@@ -49,7 +49,10 @@ code commit
 
 Custom refs are viable on GitHub. The REST Git database API and `gh api` can
 create, read, list, fast-forward, and delete them. Git transport can fetch and
-push them. Concurrent writers can use an expected-SHA lease and retry.
+push them. Concurrent writers can use an expected-SHA lease. The prototype
+refuses to append over unseen remote events: it displays them without moving
+the local ref, then requires the agent to retry with the reported
+`--reviewed-head` after reconciling any overlap.
 
 There are important limits: normal clones do not fetch custom refs, branch
 protection does not target them, and a custom-ref-only push did not trigger a
@@ -61,7 +64,7 @@ normal GitHub Actions `push` workflow in testing. See
 The prototype is a zero-dependency Python CLI that uses Git plumbing directly.
 
 ```bash
-python3 scripts/handover.py init \
+python3 scripts/handover.py start \
   --ref refs/dispatches/v1/session/demo \
   --remote origin
 
@@ -74,13 +77,23 @@ python3 scripts/handover.py append \
   --evidence "tests/test_checkout.py::test_discount_floor" \
   --code-ref "src/checkout.py:84"
 
+# If this conclusion resolves an earlier event:
+python3 scripts/handover.py append \
+  --ref refs/dispatches/v1/session/demo \
+  --remote origin \
+  --type decision \
+  --change-unit checkout-validation \
+  --summary "Concurrent review confirmed service-layer validation" \
+  --resolves 8df47c7f-6c47-4516-a75f-e5743199ee47 \
+  --resolution confirmed
+
 python3 scripts/handover.py attach \
   --ref refs/dispatches/v1/session/demo \
   --remote origin \
   --unit checkout-validation
 ```
 
-It can initialize, append, read, verify, attach trailers, and render:
+It can start, append, read, verify, attach trailers, and render:
 
 ```bash
 python3 scripts/handover.py daily --ref <ref> --date 2026-06-17
@@ -88,10 +101,17 @@ python3 scripts/handover.py pr --ref <ref>
 python3 scripts/handover.py review --ref <ref> --base origin/main
 ```
 
+`start` is the only remote-aware read command that advances a missing or
+lagging local ledger ref, and it prints every unseen event when it does. Other
+remote reads stop and direct the agent back through `start`; an append may
+advance only with the exact reported `--reviewed-head`.
+
 Examples generated from a real ledger are in [examples](examples). The
 repository-wide agent behavior is defined by [SKILL.md](SKILL.md), and the
 proposed review-agent contract is in
-[references/reviewer.md](references/reviewer.md).
+[references/reviewer.md](references/reviewer.md). The skill's three independent
+agent trials and the changes they drove are recorded in
+[references/evaluation.md](references/evaluation.md).
 
 ## Recommendation
 
@@ -104,6 +124,8 @@ structured context for the next agent and the human reviewer.
 ## Status
 
 This branch is a proof of concept. The Git substrate works, including a
-two-clone concurrent append test. The main unresolved product question is
-prompting: how small can the always-on skill be while still causing agents to
-record the right events at the right moments?
+two-clone concurrent append test. Three fresh-agent trials reduced the
+always-on skill to under 200 words while improving implicit triggering, commit
+linkage, concurrent-context consumption, and explicit resolution. The remaining
+product work is production enforcement, retention, and broader measurements of
+event quality across repositories and models.

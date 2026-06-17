@@ -1,13 +1,14 @@
 # Pull Request Handover
 
 Ledger: `refs/dispatches/v1/session/provenance-ledger-poc`
-Head: `6b63dbc18c89d198332ac9efe3d24190f3f8f2ba`
+Head: `a3a2f7ffe55ce8e84d6d44ebc5a3a72a1003dd69`
 
 ## Summary
 
 - Use custom Git refs as canonical storage and compile human renderings from low-level events
 - Use expected-SHA force-with-lease and retry for remote appends
 - Make the skill implicit for every repository task but log only review-relevant context changes
+- Require explicit reviewed-head acknowledgment while preserving every local and remote ledger tip
 
 ## Change Units
 
@@ -58,6 +59,38 @@ Head: `6b63dbc18c89d198332ac9efe3d24190f3f8f2ba`
   Evidence: python3 -m unittest discover -s tests -v, quick_validate.py via uv with PyYAML
   Code: tests/test_handover.py, SKILL.md
 
+### skill-evaluation
+
+- **discovery** `skill-evaluation`: Baseline skill achieved implicit triggering and perfect commit linkage but missed stale plan corrections and split decisions
+  Antagonistic scores: coverage 1/2, precision 1/2, timing 1/2, evidence 1/2, linkage 2/2.
+  Evidence: Fresh parcel-quote build and isolated reviewer report
+  Code: SKILL.md, references/evaluation.md
+- **discovery** `skill-evaluation`: Shared ledger writes remained coherent, but one concurrent agent failed to consume an overlapping specification event
+  Version two retained perfect linkage and captured prompt changes/failures better, but cross-writer awareness, durable evidence, and noise filtering remained weak.
+  Evidence: Three-agent concurrent branch and integration evaluation
+  Code: SKILL.md, scripts/handover.py, references/evaluation.md
+
+### concurrent-context
+
+- **decision** `concurrent-context`: Require explicit reviewed-head acknowledgment while preserving every local and remote ledger tip
+  Fresh-agent trials and repeated antagonistic probes showed that Git ancestry alone did not prove context consumption. Remote reads now refuse to advance context, append requires the exact reviewed head, resolutions are typed and inspectable, and all local ref updates use expected-old comparisons.
+  Evidence: 11 focused unittest cases including two-writer, more-than-eight unseen events, and same-clone push-race probes
+  Code: scripts/handover.py, tests/test_handover.py
+  Resolves (changed): 3257868d-ef65-4f1c-9b1e-3fa7415721a3
+
+### final-validation
+
+- **test_run** `final-validation`: Eleven CLI tests, Python compilation, diff checks, and official skill validation pass
+  Evidence: python3 -m unittest discover -s tests -v: 11 passed, python3 -m py_compile scripts/handover.py, quick_validate.py: Skill is valid, SKILL.md: 184 words
+  Code: SKILL.md, scripts/handover.py, tests/test_handover.py, references/evaluation.md
+
+### human-renderings
+
+- **implementation_note** `human-renderings`: Document the review contract and regenerate human views from the canonical ledger
+  README and reviewer guidance describe the synchronization and antagonistic-review contract; daily, PR, and JSONL examples are derived outputs.
+  Evidence: scripts/handover.py daily, pr, and log renderers
+  Code: README.md, references/reviewer.md, examples/daily-dispatch.md, examples/ledger-history.jsonl, examples/pr-handover.md
+
 ## Validation
 
 - **test_run** `cli`: Local unit suite and concurrent remote append integration passed
@@ -66,6 +99,9 @@ Head: `6b63dbc18c89d198332ac9efe3d24190f3f8f2ba`
 - **test_run** `baseline`: Prototype tests and official skill validation pass
   Evidence: python3 -m unittest discover -s tests -v, quick_validate.py via uv with PyYAML
   Code: tests/test_handover.py, SKILL.md
+- **test_run** `final-validation`: Eleven CLI tests, Python compilation, diff checks, and official skill validation pass
+  Evidence: python3 -m unittest discover -s tests -v: 11 passed, python3 -m py_compile scripts/handover.py, quick_validate.py: Skill is valid, SKILL.md: 184 words
+  Code: SKILL.md, scripts/handover.py, tests/test_handover.py, references/evaluation.md
 
 ## Review Focus
 

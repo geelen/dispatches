@@ -5,38 +5,26 @@ description: Maintain the repository's append-only, human-reviewable provenance 
 
 # Handover Ledger
 
-Locate this skill's `scripts/handover.py` and run it from the repository root.
+Run this skill's `scripts/handover.py` from the repository root.
 
-At the start, check `status`; initialize the inferred ledger if absent. Use
-`--remote origin` when authenticated remote storage is appropriate, otherwise
-keep the ref local and record the environment limitation.
+Start every task with `start --remote origin`; it creates or fetches the ledger
+and shows recent events. If `append` reports unseen events, review them, then
+retry with its `--reviewed-head` value after reconciling overlap.
 
-Append a compact event after:
+Append promptly, one conclusion per event, for accepted plans/spec changes,
+assumptions, decisions, rejected approaches, discoveries, non-obvious fixes,
+meaningful failures/results, durable environment limits, and review risks.
 
-- accepting a plan or specification change
-- choosing or rejecting an approach, or relying on an assumption
-- discovering a constraint or non-obvious cause
-- a meaningful test failure, test result, or environment problem
-- implementing a non-obvious fix or identifying review risk
+Use `user_spec_change` for requested behavior. Evidence must already exist:
+prefer immutable SHAs, paths, and exact commands/results including tested
+versions.
 
-Record the conclusion, not private chain-of-thought. Include evidence and code
-refs when available. Never record secrets, routine commands, or polished
-running commentary.
+For each overlapping event use
+`--resolves <event-id> --resolution <changed|confirmed|no-effect>`.
 
-```bash
-python3 <skill-dir>/scripts/handover.py append \
-  --type decision \
-  --change-unit <unit> \
-  --summary "<compact conclusion>" \
-  --evidence "<command, test, issue, or URL>" \
-  --code-ref "<path:line>" \
-  [--remote origin]
-```
+Before attaching, run `review --base <base>` and correct stale plans, unmapped
+files, or unresolved risks. Omit transient failures unless they expose product
+risk.
 
-Append before context is likely to be lost. After each code commit, run
-`attach --unit <unit>` to add `Handover-Ref`, `Handover-Head`, and
-`Handover-Unit` trailers. Before handoff, append final validation or unresolved
-risk, then run `verify`.
-
-The CLI retries concurrent remote appends. Do not force-update, delete, or
-replace a ledger ref.
+After each code commit run `attach --unit <unit>`; before handoff run `verify`.
+Record no secrets or private chain-of-thought.

@@ -199,6 +199,9 @@ def create_event(
         "details": (args.details or "").strip(),
         "evidence": args.evidence or [],
         "code_refs": args.code_ref or [],
+        "resolves_event_ids": args.resolves or [],
+        "resolution": args.resolution or "",
+        "reviewed_remote_head": args.reviewed_head or "",
         "visibility": "human-reviewable",
     }
 
@@ -244,20 +247,91 @@ def push_with_lease(
     )
 
 
+def is_ancestor(older: str, newer: str) -> bool:
+    return (
+        git(
+            "merge-base",
+            "--is-ancestor",
+            older,
+            newer,
+            check=False,
+        ).returncode
+        == 0
+    )
+
+
+def align_local_ref(ref: str, target: str) -> None:
+    local = local_head(ref)
+    if local == target:
+        return
+    if local is None:
+        if update_local_ref(ref, target, None):
+            return
+    elif is_ancestor(local, target):
+        if update_local_ref(ref, target, local):
+            return
+    elif is_ancestor(target, local):
+        return
+    else:
+        raise HandoverError(
+            f"local ledger {ref} advanced concurrently and now diverges from "
+            f"remote head {target}; no local event was discarded"
+        )
+
+    current = local_head(ref)
+    if current == target or (current and is_ancestor(target, current)):
+        return
+    raise HandoverError(
+        f"local ledger {ref} changed concurrently while synchronizing; "
+        "no local event was discarded"
+    )
+
+
+def validate_resolution(
+    args: argparse.Namespace,
+    expected: str | None,
+) -> None:
+    resolved_ids = args.resolves or []
+    if resolved_ids and not args.resolution:
+        raise HandoverError("--resolution is required with --resolves")
+    if args.resolution and not resolved_ids:
+        raise HandoverError("--resolution requires at least one --resolves")
+    if not resolved_ids:
+        return
+    if not expected:
+        raise HandoverError("cannot resolve events in an empty ledger")
+
+    known = {
+        str(event.get("event_id") or ""): event
+        for _, event in load_events(expected)
+    }
+    for event_id in resolved_ids:
+        if event_id not in known:
+            raise HandoverError(f"--resolves references unknown event ID {event_id}")
+
+
 def append_event(
     args: argparse.Namespace,
     *,
     require_missing: bool = False,
 ) -> tuple[str, str]:
     ref = selected_ref(args)
+    if args.reviewed_head and not args.remote:
+        raise HandoverError("--reviewed-head requires --remote")
     event_id = args.event_id or str(uuid.uuid4())
     timestamp = args.timestamp or utc_now()
     attempts = max(1, args.retries)
 
     for attempt in range(1, attempts + 1):
+        observed = local_head(ref)
         expected = (
             fetch_remote_head(args.remote, ref) if args.remote else local_head(ref)
         )
+        if args.remote and observed and not expected:
+            raise HandoverError(
+                f"local ledger {ref} has events but the remote ref is missing; "
+                "run `handover start --remote <remote>` to publish it"
+            )
         if require_missing and expected:
             raise HandoverError(f"ledger already exists: {ref} at {expected}")
         if not require_missing and not expected:
@@ -266,11 +340,41 @@ def append_event(
         if expected:
             existing = find_event(expected, event_id)
             if existing:
+                if args.remote:
+                    try:
+                        align_local_ref(ref, expected)
+                    except HandoverError as exc:
+                        raise HandoverError(
+                            f"remote event {existing} is present, but {exc}"
+                        ) from exc
                 return ref, existing
+            if args.remote and observed != expected:
+                if observed and is_ancestor(expected, observed):
+                    raise HandoverError(
+                        f"local ledger {ref} is ahead of the remote; "
+                        "run `handover start --remote <remote>` to publish it"
+                    )
+                if observed and not is_ancestor(observed, expected):
+                    raise HandoverError(
+                        f"local and remote ledger histories diverged for {ref}; "
+                        "no ref was changed"
+                    )
+                if args.reviewed_head != expected:
+                    raise HandoverError(
+                        remote_advance_message(ref, observed, expected)
+                    )
+                align_local_ref(ref, expected)
+            elif args.reviewed_head and args.reviewed_head != expected:
+                raise HandoverError(
+                    f"--reviewed-head must match the current remote head {expected}"
+                )
             parent_event_id = str(read_event(expected).get("event_id") or "")
         else:
+            if args.reviewed_head:
+                raise HandoverError("--reviewed-head cannot be used for an empty ledger")
             parent_event_id = None
 
+        validate_resolution(args, expected)
         event = create_event(
             args,
             event_id=event_id,
@@ -282,8 +386,26 @@ def append_event(
         if args.remote:
             result = push_with_lease(args.remote, ref, new, expected)
             if result.returncode == 0:
-                git("update-ref", ref, new)
+                try:
+                    align_local_ref(ref, new)
+                except HandoverError as exc:
+                    raise HandoverError(
+                        f"remote append succeeded at {new}, but {exc}"
+                    ) from exc
                 return ref, new
+            latest = fetch_remote_head(args.remote, ref)
+            if latest:
+                existing = find_event(latest, event_id)
+                if existing:
+                    try:
+                        align_local_ref(ref, latest)
+                    except HandoverError as exc:
+                        raise HandoverError(
+                            f"remote event {existing} is present, but {exc}"
+                        ) from exc
+                    return ref, existing
+            if latest and latest != expected:
+                raise HandoverError(remote_advance_message(ref, expected, latest))
         elif update_local_ref(ref, new, expected):
             return ref, new
 
@@ -296,17 +418,77 @@ def append_event(
 
 
 def resolve_head(ref: str, remote: str | None) -> str:
-    head = fetch_remote_head(remote, ref) if remote else local_head(ref)
-    if not head:
+    local = local_head(ref)
+    if not remote:
+        if not local:
+            raise HandoverError(f"ledger ref does not exist: {ref}")
+        return local
+
+    current = fetch_remote_head(remote, ref)
+    if not current:
+        if local:
+            raise HandoverError(
+                f"remote ledger {ref} is missing while local events exist; "
+                "run `handover start --remote <remote>` to publish them"
+            )
         raise HandoverError(f"ledger ref does not exist: {ref}")
-    if remote:
-        git("update-ref", ref, head)
-    return head
+    if not local:
+        raise HandoverError(
+            f"remote ledger {ref} has not been reviewed locally; "
+            "run `handover start --remote <remote>`"
+        )
+    if local == current:
+        return current
+    if is_ancestor(local, current):
+        raise HandoverError(
+            f"remote ledger {ref} advanced; "
+            "run `handover start --remote <remote>` to review it"
+        )
+    if is_ancestor(current, local):
+        raise HandoverError(
+            f"local ledger {ref} is ahead of the remote; "
+            "run `handover start --remote <remote>` to publish it"
+        )
+    raise HandoverError(
+        f"local and remote ledger histories diverged for {ref}; no ref was changed"
+    )
 
 
 def event_label(event: dict[str, Any]) -> str:
     unit = f" [{event['change_unit']}]" if event.get("change_unit") else ""
-    return f"{event['timestamp']} {event['type']}{unit}: {event['summary']}"
+    event_id = str(event.get("event_id") or "")
+    return (
+        f"{event['timestamp']} {event['type']}{unit} "
+        f"event={event_id}: {event['summary']}"
+    )
+
+
+def remote_advance_message(
+    ref: str,
+    observed: str | None,
+    current: str,
+) -> str:
+    commits: list[str]
+    if observed and is_ancestor(observed, current):
+        commits = [
+            line
+            for line in git(
+                "rev-list",
+                "--first-parent",
+                "--reverse",
+                f"{observed}..{current}",
+            ).stdout.splitlines()
+            if line
+        ]
+    else:
+        commits = ledger_commits(current)
+    lines = [f"remote ledger advanced for {ref}; review these events:"]
+    for commit in commits:
+        lines.append(f"{commit[:12]} {event_label(read_event(commit))}")
+    lines.append(
+        f"retry with --reviewed-head {current} after reconciling any overlap"
+    )
+    return "\n".join(lines)
 
 
 def write_output(text: str, output: str | None) -> None:
@@ -328,6 +510,12 @@ def markdown_event(event: dict[str, Any]) -> list[str]:
         lines.append(f"  Evidence: {', '.join(event['evidence'])}")
     if event.get("code_refs"):
         lines.append(f"  Code: {', '.join(event['code_refs'])}")
+    if event.get("resolves_event_ids"):
+        disposition = event.get("resolution") or "unspecified"
+        lines.append(
+            f"  Resolves ({disposition}): "
+            f"{', '.join(event['resolves_event_ids'])}"
+        )
     return lines
 
 
@@ -382,6 +570,21 @@ def render_daily(
     return "\n".join(lines)
 
 
+def event_resolutions(
+    events: list[dict[str, Any]],
+) -> dict[str, list[dict[str, Any]]]:
+    prior: dict[str, dict[str, Any]] = {}
+    resolutions: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for event in events:
+        if event.get("resolution") in {"changed", "confirmed", "no-effect"}:
+            for event_id in event.get("resolves_event_ids", []):
+                target = prior.get(event_id)
+                if target is not None:
+                    resolutions[event_id].append(event)
+        prior[str(event.get("event_id") or "")] = event
+    return dict(resolutions)
+
+
 def render_pr(ref: str, head: str, events: list[dict[str, Any]]) -> str:
     by_unit: dict[str, list[dict[str, Any]]] = collections.OrderedDict()
     for event in events:
@@ -428,10 +631,12 @@ def render_pr(ref: str, head: str, events: list[dict[str, Any]]) -> str:
             lines.extend(markdown_event(event))
         lines.append("")
 
+    resolutions = event_resolutions(events)
     risks = [
         event
         for event in events
         if event["type"] in {"review_risk", "assumption", "test_failure"}
+        and event.get("event_id") not in resolutions
     ]
     if risks:
         lines.extend(["## Review Focus", ""])
@@ -493,18 +698,14 @@ def render_review(
             if result.returncode != 0:
                 stale_heads.append((commit, trailer_head))
 
-    last_failure: dict[str, int] = {}
-    last_success: dict[str, int] = {}
-    for index, event in enumerate(events):
-        unit = event.get("change_unit") or "general"
-        if event["type"] == "test_failure":
-            last_failure[unit] = index
-        elif event["type"] == "test_run":
-            last_success[unit] = index
+    resolutions = event_resolutions(events)
     unresolved = sorted(
-        unit
-        for unit, index in last_failure.items()
-        if last_success.get(unit, -1) < index
+        {
+            event.get("change_unit") or "general"
+            for event in events
+            if event["type"] == "test_failure"
+            and event.get("event_id") not in resolutions
+        }
     )
 
     lines = [
@@ -565,20 +766,145 @@ def render_review(
         + (", ".join(unresolved) if unresolved else "none")
     )
 
-    risks = [event for event in events if event["type"] == "review_risk"]
+    risks = [
+        event
+        for event in events
+        if event["type"] in {"review_risk", "assumption"}
+        and event.get("event_id") not in resolutions
+    ]
     if risks:
         lines.extend(["", "## Reviewer Warnings", ""])
         for event in risks:
             lines.extend(markdown_event(event))
+        lines.append("")
+    resolved_warnings = [
+        event
+        for event in events
+        if event["type"] in {"review_risk", "assumption", "test_failure"}
+        and event.get("event_id") in resolutions
+    ]
+    if resolved_warnings:
+        lines.extend(["", "## Resolved Warnings", ""])
+        for event in resolved_warnings:
+            lines.extend(markdown_event(event))
+            for resolver in resolutions[str(event["event_id"])]:
+                lines.append(
+                    f"  Resolution ({resolver['resolution']}): "
+                    f"{resolver['summary']}"
+                )
         lines.append("")
     return "\n".join(lines)
 
 
 def cmd_init(args: argparse.Namespace) -> None:
     args.type = "ledger_initialized"
-    args.summary = args.summary or "Initialize the handover ledger"
+    args.summary = "Initialize the handover ledger"
+    args.change_unit = None
+    args.details = None
+    args.evidence = None
+    args.code_ref = None
+    args.resolves = None
+    args.resolution = None
+    args.reviewed_head = None
     ref, commit = append_event(args, require_missing=True)
     print(f"{ref} {commit}")
+
+
+def sync_start_remote(remote: str, ref: str) -> str | None:
+    local = local_head(ref)
+    current = fetch_remote_head(remote, ref)
+
+    if not current:
+        if not local:
+            return None
+        result = push_with_lease(remote, ref, local, None)
+        if result.returncode == 0:
+            return local
+        current = fetch_remote_head(remote, ref)
+        if not current:
+            raise HandoverError(f"could not publish local ledger {ref}")
+
+    if not local:
+        git("update-ref", ref, current, ZERO_OID)
+        return current
+    if local == current:
+        return current
+    if is_ancestor(local, current):
+        git("update-ref", ref, current, local)
+        return current
+    if is_ancestor(current, local):
+        result = push_with_lease(remote, ref, local, current)
+        if result.returncode == 0:
+            return local
+        latest = fetch_remote_head(remote, ref)
+        if latest and is_ancestor(local, latest):
+            git("update-ref", ref, latest, local)
+            return latest
+        raise HandoverError(
+            f"remote ledger {ref} advanced while publishing local events; "
+            "no local event was discarded"
+        )
+    raise HandoverError(
+        f"local and remote ledger histories diverged for {ref}; no ref was changed"
+    )
+
+
+def cmd_start(args: argparse.Namespace) -> None:
+    ref = selected_ref(args)
+    observed = local_head(ref)
+    head = (
+        sync_start_remote(args.remote, ref)
+        if args.remote
+        else local_head(ref)
+    )
+    if not head:
+        args.type = "ledger_initialized"
+        args.summary = "Initialize the handover ledger"
+        args.change_unit = None
+        args.details = None
+        args.evidence = None
+        args.code_ref = None
+        args.resolves = None
+        args.resolution = None
+        args.reviewed_head = None
+        try:
+            _, head = append_event(args, require_missing=True)
+        except HandoverError:
+            head = (
+                sync_start_remote(args.remote, ref)
+                if args.remote
+                else local_head(ref)
+            )
+            if not head:
+                raise
+    events = load_events(head)
+    if args.remote and observed != head:
+        if observed and is_ancestor(observed, head):
+            unseen = {
+                line
+                for line in git(
+                    "rev-list",
+                    "--first-parent",
+                    f"{observed}..{head}",
+                ).stdout.splitlines()
+                if line
+            }
+            displayed = [
+                (commit, event)
+                for commit, event in events
+                if commit in unseen
+            ]
+        elif observed is None:
+            displayed = events
+        else:
+            displayed = events[-args.events :]
+    else:
+        displayed = events[-args.events :]
+    print(f"ref: {ref}")
+    print(f"head: {head}")
+    print(f"events: {len(events)}")
+    for commit, event in displayed:
+        print(f"{commit[:12]} {event_label(event)}")
 
 
 def cmd_append(args: argparse.Namespace) -> None:
@@ -632,6 +958,23 @@ def cmd_verify(args: argparse.Namespace) -> None:
             errors.append(f"{commit}: event_id is empty")
         elif event_id in seen:
             errors.append(f"{commit}: duplicate event_id {event_id}")
+        resolved_ids = event.get("resolves_event_ids", [])
+        resolution = event.get("resolution") or ""
+        if resolved_ids and resolution not in {"changed", "confirmed", "no-effect"}:
+            errors.append(f"{commit}: resolution disposition is missing or invalid")
+        if resolution and not resolved_ids:
+            errors.append(f"{commit}: resolution has no resolves_event_ids")
+        for resolved in resolved_ids:
+            if resolved not in seen:
+                errors.append(
+                    f"{commit}: resolves_event_ids references unknown or future "
+                    f"event {resolved}"
+                )
+        reviewed_head = event.get("reviewed_remote_head") or ""
+        if reviewed_head and reviewed_head != previous_commit:
+            errors.append(
+                f"{commit}: reviewed_remote_head does not match the commit parent"
+            )
         seen.add(event_id)
         expected_parents = [previous_event_id] if previous_event_id else []
         if event.get("parent_event_ids") != expected_parents:
@@ -711,6 +1054,28 @@ def add_event_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--details", help="compact supporting context")
     parser.add_argument("--evidence", action="append", help="evidence link or command")
     parser.add_argument("--code-ref", action="append", help="path or path:line")
+    parser.add_argument(
+        "--resolves",
+        action="append",
+        help="prior event ID resolved by this event",
+    )
+    parser.add_argument(
+        "--resolution",
+        choices=("changed", "confirmed", "no-effect"),
+        help="disposition for events named by --resolves",
+    )
+    parser.add_argument(
+        "--reviewed-head",
+        help="remote ledger head explicitly reviewed after concurrent advance",
+    )
+    parser.add_argument("--event-id", help=argparse.SUPPRESS)
+    parser.add_argument("--timestamp", help=argparse.SUPPRESS)
+    parser.add_argument("--retries", type=int, default=5)
+
+
+def add_identity_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--session", help="agent session identifier")
+    parser.add_argument("--agent", help="agent identifier")
     parser.add_argument("--event-id", help=argparse.SUPPRESS)
     parser.add_argument("--timestamp", help=argparse.SUPPRESS)
     parser.add_argument("--retries", type=int, default=5)
@@ -722,9 +1087,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     init = subparsers.add_parser("init", help="create an empty ledger chain")
     add_common_ref_arguments(init)
-    add_event_arguments(init)
-    init.add_argument("--summary")
+    add_identity_arguments(init)
     init.set_defaults(func=cmd_init)
+
+    start = subparsers.add_parser(
+        "start",
+        help="create or fetch a ledger and show recent events",
+    )
+    add_common_ref_arguments(start)
+    add_identity_arguments(start)
+    start.add_argument("--events", type=int, default=8)
+    start.set_defaults(func=cmd_start)
 
     append = subparsers.add_parser("append", help="append one provenance event")
     add_common_ref_arguments(append)
