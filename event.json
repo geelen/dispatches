@@ -1,0 +1,18 @@
+{
+  "agent_id": "codex",
+  "change_unit": "",
+  "code_refs": [],
+  "details": "",
+  "event_id": "21ec8581-8e95-47a0-bbe4-449ed0f5d0f4",
+  "evidence": [],
+  "parent_event_ids": [],
+  "resolution": "",
+  "resolves_event_ids": [],
+  "reviewed_remote_head": "",
+  "schema_version": "0.1",
+  "session_id": "019ed46d-655c-7eb2-8c71-0494bb5a66b2",
+  "summary": "Initialize the handover ledger",
+  "timestamp": "2026-06-17T07:25:35.044032Z",
+  "type": "ledger_initialized",
+  "visibility": "human-reviewable"
+}
