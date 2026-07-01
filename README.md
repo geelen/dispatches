@@ -1,45 +1,91 @@
-# dispatches
+# Handover
 
-`dispatches` is a shareable agent skill for repositories that want a human-readable record of why a branch changed.
+Handover preserves review-relevant context developed by coding agents without
+putting agent notes in the code tree or requiring a runtime, package, service,
+or database.
 
-Agents need memory. Models need transcripts. Humans need orientation.
+Agents append human-reviewable events to a parallel Git history under a custom
+ref. Code commits point to the ledger state they were built from:
 
-When a coding agent works for hours or days, the diff tells you what changed and the transcript tells you everything that happened, but neither is a good way to understand the branch. Dispatches fill that gap: a chronological, branch-scoped set of short notes in `.agents/dispatches/<date>-<branch>.md` that explain what the session was trying to do, what changed since the last meaningful entry, and how to interpret the work.
+```text
+refs/dispatches/v1/session/feature
+                    |
+                    v
+event C <- event B <- event A
 
-Dispatches are written for humans first. They can still help future agents, but that is not the primary job. They are not raw chat history, and they are not a general-purpose memory bank. They are a curated captain's log for a branch.
-
-## Why this exists
-
-This project started as a "journal" or ".diary" workflow because agent-heavy development creates a specific kind of confusion:
-
-- commit history captures code movement, not the evolving interpretation of that movement
-- transcript archives are too exhaustive when a reviewer just needs the shape of the work
-- plans go stale quickly unless they are folded back into the running record
-- repo-level movement on `main` or a base branch can change how a feature branch should be read, even if nothing happened locally that day
-- long-running threads blur together unless each meaningful day gets its own entry
-
-Dispatches exist to preserve that missing middle: not every keystroke, and not just the final diff, but the editorial context a human reviewer or future maintainer actually needs.
-
-## What the skill enforces
-
-- one dispatch file per date and branch
-- an `## Editor's Note` at the top that summarizes intent and shifts in context
-- updates as commits happen during the session so the note stays aligned with the branch
-- migration of standalone plan documents into the relevant dated dispatch entry, followed by removal of the original files
-- a chronological history that explains why work happened, not just what changed
-
-## Packaging
-
-The repository is structured as a root-level skill so current `skills` tooling can discover it directly:
-
-```bash
-npx skills add <owner>/dispatches
+code commit
+  Handover-Ref: refs/dispatches/v1/session/feature
+  Handover-Head: <event-C-sha>
+  Handover-Unit: checkout-validation
 ```
 
-It is also publishable to npm as `dispatches`. The package only ships the skill files needed by tooling and consumers that prefer npm distribution.
+An event is a normal Git commit with:
 
-On this machine, npm cache permissions required using a temporary cache during verification and publish:
+- the empty tree
+- the previous event as its parent
+- a concise subject and body
+- native Git trailers for change unit, evidence, code references, reviewed
+  concurrent heads, and resolutions
+
+The event commit SHA is its ID. No JSON, UUID generator, Python script, or
+checked-out ledger file is needed.
+
+## Why
+
+Diffs preserve implementation but not the decisions, rejected approaches,
+changed specifications, failures, and evidence that shaped it. Transcripts
+contain that information mixed with large amounts of transient activity.
+
+Handover provides a lower-level, append-only source from which an agent can
+produce a PR description, daily dispatch, review guide, or later repository
+instruction improvement. The ledger is read only when needed; it is not placed
+in every future agent's working tree.
+
+## Direct Git
+
+The complete workflow is in [references/protocol.md](references/protocol.md).
+Its storage operations are ordinary Git plumbing:
 
 ```bash
-npm_config_cache=/tmp/npm-cache npm publish --access public
+empty=$(git mktree </dev/null)
+new=$(git commit-tree "$empty" -p "$old" <<'EOF'
+decision: validate discounts in the service
+
+The controller does not have the complete order context.
+
+Handover-Unit: checkout-validation
+Handover-Evidence: tests/checkout.test.ts -> discount floor passes
+Handover-Code: src/checkout.ts:84
+EOF
+)
+
+git push --force-with-lease="$ref:$old" origin "$new:$ref"
+git update-ref "$ref" "$new" "$old"
 ```
+
+The initial event omits `-p`; ref creation uses an empty expected lease.
+Concurrent writers re-fetch and review unseen events after a stale lease
+instead of silently retrying.
+
+## Repository
+
+- [SKILL.md](SKILL.md) is the always-on agent instruction.
+- [references/protocol.md](references/protocol.md) defines the Git convention.
+- [references/reviewer.md](references/reviewer.md) describes independent review.
+- [references/evaluation.md](references/evaluation.md) records forward tests.
+
+The final skill is 113 words and 937 bytes. In fresh Go, JavaScript, and Rust
+trials it triggered without prompt support, captured pre-seeded and concurrent
+requirements, linked and published both histories, and averaged 11/14 under
+independent antagonistic review. That slightly exceeded a 133-word version.
+
+## GitHub Findings
+
+Custom refs can be created, fetched, pushed, listed, and deleted through Git
+transport or the Git database API. Exact `--force-with-lease` values provide
+optimistic concurrency.
+
+They are not fetched by normal clones, do not appear in the branches API,
+cannot be protected by branch/tag rulesets, and did not trigger an ordinary
+Actions `push` workflow in testing. Consumers must fetch them explicitly, and
+production writers should use narrowly scoped credentials.
