@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "public-human-prs-2023-2024-v1",
+  "selectedAt": "2026-07-01",
+  "selectionPolicy": {
+    "mergedBefore": "2025-01-01T00:00:00Z",
+    "humanAuthorshipChecked": true,
+    "targetRepositoryProfile": "Established, mid-tier open-source projects; avoid computing linchpins and toy repositories.",
+    "targetReviewJourney": "A bounded implementation with a non-obvious, materially useful correction narrative that a human can understand quickly; some histories are long-lived.",
+    "notes": [
+      "Current star counts are discovery metadata, not a benchmark feature or immutable fact.",
+      "GitHub PR bodies are mutable and are a fallible third comparator, never gold truth.",
+      "Each case must be captured into PR Replay and pass independent validation before evaluation."
+    ]
+  },
+  "languages": ["Python", "TypeScript", "Go", "Rust"],
+  "cases": [
+    {
+      "id": "sqlfluff-sqlfluff-pr-6239",
+      "repository": "sqlfluff/sqlfluff",
+      "pullRequest": 6239,
+      "url": "https://github.com/sqlfluff/sqlfluff/pull/6239",
+      "mergedAt": "2024-12-03T16:07:10Z",
+      "language": "Python",
+      "repositoryStarsAtSelection": 9780,
+      "change": {"additions": 627, "deletions": 2, "files": 7, "commits": 21},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "rogalski",
+        "reviewer": "OTooleMichael",
+        "commentUrl": "https://github.com/sqlfluff/sqlfluff/pull/6239#discussion_r1797637450",
+        "addressingCommits": ["190ff08a6c56462cc01403a99597edababd79259"]
+      },
+      "reviewCorrection": "Review challenged an unsafe implicit-cross-join autofix that could make an accidental query look intentional; later work narrowed the rule, separated WHERE behavior, improved messages, and guarded UPDATE/DELETE and T-SQL cases.",
+      "setupRisk": "Python parser dependencies and a broad dialect fixture matrix; begin with focused rule tests."
+    },
+    {
+      "id": "changesets-changesets-pr-1047",
+      "repository": "changesets/changesets",
+      "pullRequest": 1047,
+      "url": "https://github.com/changesets/changesets/pull/1047",
+      "mergedAt": "2024-06-29T22:03:24Z",
+      "language": "TypeScript",
+      "repositoryStarsAtSelection": 12062,
+      "change": {"additions": 304, "deletions": 1, "files": 5, "commits": 22},
+      "split": "train",
+      "reviewEvidence": {
+        "author": "patzick",
+        "reviewer": "Andarist",
+        "commentUrl": "https://github.com/changesets/changesets/pull/1047#discussion_r1250735604",
+        "addressingCommits": [
+          "282210b6d3200bf4fa510b782c3a158233fb684b",
+          "9c09b3d4a64e84237a0ac6c03a04be70d5318c92"
+        ]
+      },
+      "reviewCorrection": "Review showed that tagged workspace dependencies must be ignored without discarding workspace ranges or producing misleading changelog entries.",
+      "setupRisk": "The long-lived PR spans older Node and Yarn states; pin the exact base toolchain and package-specific tests."
+    },
+    {
+      "id": "urql-graphql-urql-pr-3598",
+      "repository": "urql-graphql/urql",
+      "pullRequest": 3598,
+      "url": "https://github.com/urql-graphql/urql/pull/3598",
+      "mergedAt": "2024-06-18T04:28:09Z",
+      "language": "TypeScript",
+      "repositoryStarsAtSelection": 8959,
+      "change": {"additions": 26, "deletions": 17, "files": 5, "commits": 8},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "arkandias",
+        "reviewer": "kitten",
+        "commentUrl": "https://github.com/urql-graphql/urql/pull/3598#discussion_r1623203041",
+        "addressingCommits": [
+          "f8c19392d0b2aa51aaefc3a3a8e174e78e1adee9",
+          "d95baf18d34e6337ecc9f7c9ce372028308c1b7b",
+          "127e3f7d2ea6883e265354b80a98b82de0086c8d"
+        ]
+      },
+      "reviewCorrection": "Review caught an unintended Vue peer-version break and that an immutable computed ref could not support imperative pause and resume; the fix needed writable state, selective watchers, and cleanup.",
+      "setupRisk": "pnpm monorepo setup and historical Vue peer versions."
+    },
+    {
+      "id": "tilt-dev-tilt-pr-6371",
+      "repository": "tilt-dev/tilt",
+      "pullRequest": 6371,
+      "url": "https://github.com/tilt-dev/tilt/pull/6371",
+      "mergedAt": "2024-05-20T16:18:04Z",
+      "language": "Go",
+      "repositoryStarsAtSelection": 9897,
+      "change": {"additions": 992, "deletions": 409, "files": 10, "commits": 8},
+      "split": "train",
+      "reviewEvidence": {
+        "author": "avidal",
+        "reviewer": "nicks",
+        "commentUrl": "https://github.com/tilt-dev/tilt/pull/6371#discussion_r1600655525",
+        "addressingCommits": ["f0ee8885699029971f80ed2498c9f18a25956803"]
+      },
+      "reviewCorrection": "Maintainer review reshaped vague prefix/path semantics into explicit load-host and Git-subpath concepts, rejected invalid file-URL combinations, and prompted a testable registration split.",
+      "setupRisk": "Generated APIs and protobufs; full tests can require Docker or Kubernetes, so use affected packages plus codegen consistency."
+    },
+    {
+      "id": "shuttle-hq-shuttle-pr-943",
+      "repository": "shuttle-hq/shuttle",
+      "pullRequest": 943,
+      "url": "https://github.com/shuttle-hq/shuttle/pull/943",
+      "mergedAt": "2023-06-08T13:32:58Z",
+      "language": "Rust",
+      "repositoryStarsAtSelection": 6923,
+      "repositoryArchivedAtSelection": true,
+      "change": {"additions": 206, "deletions": 114, "files": 11, "commits": 3},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "hseeberger",
+        "reviewer": "iulianbarbu",
+        "commentUrl": "https://github.com/shuttle-hq/shuttle/pull/943#discussion_r1205324208",
+        "addressingCommits": ["19ff27c8f2b5cbaa2bf59e5377d5ac7d131c1601"]
+      },
+      "reviewCorrection": "Review converted loosely typed deployment metadata into a safer contract with bounded commit summaries, nullable legacy dirty state, and an explicit binary serialization choice.",
+      "setupRisk": "The repository is archived. It is a multi-crate workspace with persistence migrations and potentially PostgreSQL-backed tests."
+    },
+    {
+      "id": "prefix-dev-pixi-pr-602",
+      "repository": "prefix-dev/pixi",
+      "pullRequest": 602,
+      "url": "https://github.com/prefix-dev/pixi/pull/602",
+      "mergedAt": "2024-01-06T10:29:59Z",
+      "language": "Rust",
+      "repositoryStarsAtSelection": 7352,
+      "change": {"additions": 413, "deletions": 35, "files": 6, "commits": 9},
+      "split": "train",
+      "reviewEvidence": {
+        "author": "marcelotrevisani",
+        "reviewer": "ruben-arts",
+        "commentUrl": "https://github.com/prefix-dev/pixi/pull/602#discussion_r1439307799",
+        "addressingCommits": ["0802bfb4b61697d57380f52ce4154d257589038f"]
+      },
+      "reviewCorrection": "Review exposed target-specific PyPI tables and batch semantics: collect all errors, return failure, and never report removals before the manifest saves successfully.",
+      "setupRisk": "Conda/PyPI resolution and Cargo caches can make setup network-sensitive."
+    },
+    {
+      "id": "prefix-dev-pixi-pr-1069",
+      "repository": "prefix-dev/pixi",
+      "pullRequest": 1069,
+      "url": "https://github.com/prefix-dev/pixi/pull/1069",
+      "mergedAt": "2024-04-03T13:46:15Z",
+      "language": "Rust",
+      "repositoryStarsAtSelection": 7352,
+      "change": {"additions": 547, "deletions": 3, "files": 3, "commits": 17},
+      "split": "development",
+      "reviewEvidence": {
+        "author": "abkfenris",
+        "reviewer": "baszalmstra",
+        "commentUrl": "https://github.com/prefix-dev/pixi/pull/1069#discussion_r1547487527",
+        "addressingCommits": [
+          "da6f7bf9debcae708dbfe3048d4cb7307c37d1e2",
+          "3f237e93dde2c5bce85909f328560549a65f08a5"
+        ]
+      },
+      "reviewCorrection": "The dependency tree was corrected for mixed Conda/PyPI identities, normalized names, missing virtual dependencies, and leaf nodes displaying their parent's version.",
+      "setupRisk": "Lock solving and virtual-package output vary by platform; use pinned fixtures."
+    },
+    {
+      "id": "go-task-task-pr-1204",
+      "repository": "go-task/task",
+      "pullRequest": 1204,
+      "url": "https://github.com/go-task/task/pull/1204",
+      "mergedAt": "2023-06-30T01:13:42Z",
+      "language": "Go",
+      "repositoryStarsAtSelection": 15791,
+      "change": {"additions": 165, "deletions": 3, "files": 10, "commits": 13},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "benc-uk",
+        "reviewer": "pd93",
+        "commentUrl": "https://github.com/go-task/task/pull/1204#discussion_r1233757401",
+        "addressingCommits": ["fc08a6b354ae6ea50c25934a19996bc8a074e545"]
+      },
+      "reviewCorrection": "A required-variable check became a public CLI contract through review: error-only control flow, a dedicated exit code, API documentation, and manual JSON-schema coverage.",
+      "setupRisk": "Low; schema consistency is manual, while focused Go tests need no external service."
+    },
+    {
+      "id": "casey-just-pr-1704",
+      "repository": "casey/just",
+      "pullRequest": 1704,
+      "url": "https://github.com/casey/just/pull/1704",
+      "mergedAt": "2024-01-12T20:38:23Z",
+      "language": "Rust",
+      "repositoryStarsAtSelection": 34509,
+      "change": {"additions": 193, "deletions": 5, "files": 11, "commits": 8},
+      "split": "development",
+      "reviewEvidence": {
+        "author": "dharrigan",
+        "reviewer": "casey",
+        "commentUrl": "https://github.com/casey/just/pull/1704#discussion_r1439111800",
+        "addressingCommits": ["fc22352ffa580a717827811f543a26af46380be9"]
+      },
+      "reviewCorrection": "Review corrected the interaction among global quiet mode, per-recipe no-quiet, line-level at-sign suppression, and CLI quietness, then required a matrix of integration tests.",
+      "setupRisk": "Low; standard Rust build and a moderately broad CLI integration suite."
+    },
+    {
+      "id": "casey-just-pr-1822",
+      "repository": "casey/just",
+      "pullRequest": 1822,
+      "url": "https://github.com/casey/just/pull/1822",
+      "mergedAt": "2024-01-11T23:50:04Z",
+      "language": "Rust",
+      "repositoryStarsAtSelection": 34509,
+      "change": {"additions": 146, "deletions": 0, "files": 4, "commits": 7},
+      "split": "train",
+      "reviewEvidence": {
+        "author": "tgross35",
+        "reviewer": "casey",
+        "commentUrl": "https://github.com/casey/just/pull/1822#discussion_r1443856657",
+        "addressingCommits": [
+          "177ebf659cac49dec845d89d75f33e1dbe3de56d",
+          "7f456a0725bca01c2778fe94df7169378a8ecf83"
+        ]
+      },
+      "reviewCorrection": "Review caught that lossy UTF-8 conversion could return a path that could not subsequently be opened, prompting fallible conversion and contextual directory errors.",
+      "setupRisk": "Platform-specific XDG/system-directory behavior and invalid-Unicode coverage."
+    }
+  ]
+}

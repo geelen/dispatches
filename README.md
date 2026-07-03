@@ -118,13 +118,42 @@ GitHub constraints — is in [references/protocol.md](references/protocol.md).
 
 ## In this repository
 
-- [SKILL.md](SKILL.md) — the always-on agent instruction (112 words,
-  938 bytes) that produces the behavior above.
+- [SKILL.md](SKILL.md) — the always-on agent instruction (115 words,
+  961 bytes) that produces the behavior above.
 - [references/protocol.md](references/protocol.md) — the Git convention.
 - [references/reviewer.md](references/reviewer.md) — independent, antagonistic
   review of a session's code and dispatches.
 - [references/evaluation.md](references/evaluation.md) — forward tests.
+- [evaluation/README.md](evaluation/README.md) — the optional reproducible
+  PR-description research harness.
+- [evaluation/RESULTS.md](evaluation/RESULTS.md) — integration findings and
+  the completed 10- and 20-case calibrations.
 
 In fresh Go, JavaScript, and Rust trials, the skill triggered without prompt
 support, captured pre-seeded and concurrent requirements, linked and published
 both histories, and averaged 11/14 under independent antagonistic review.
+
+## PR-description research
+
+The optional harness replays real pull requests with an exact candidate skill,
+exports the resulting dispatch ledger before cleanup, and generates paired
+pull request descriptions from byte-identical common inputs in two reversed
+generation orders. Only the treatment generator sees the validated ledger. A
+blinded judge evaluates both A/B orders against the final patch, validation,
+and fallible human description; integrity failures are ineligible rather than
+scored.
+
+The tracked public corpus contains 20 human-reviewed PRs merged in 2023–2024
+across Python, TypeScript, Go, and Rust. It includes point-in-time discussion
+captures plus selected review-comment and addressing-commit metadata. The
+flywheel proposes new generator/skill pairs from training feedback, selects on
+a development split, and evaluates one champion once on a locked test split.
+It never overwrites the canonical skill automatically.
+
+The first calibration produced no eligible paired comparison. A
+validation-gated 20-case rerun then validated all 20 coding implementations,
+but only two strict description comparisons were stable: one development tie
+and one locked-test treatment win. The development evidence was below the
+promotion minimum, so nothing was promoted or adopted. This remains an
+inconclusive effect measurement, not evidence that dispatches generally help
+or do not help PR descriptions.

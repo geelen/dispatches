@@ -16,5 +16,5 @@ Before each commit, resync. Test every overlapping requirement before resolving
 it. Audit the final diff against the specification and ledger; correct stale or
 overclaimed dispatches. Add linkage trailers.
 
-Before handoff, record validation/risks, ensure remote evidence is reachable,
-and verify linkage.
+Before handoff, record validation/risks, ensure ledger evidence is exported or
+remote-reachable, and verify any linkage.

@@ -10,10 +10,23 @@
   unqualified force push.
 - Record reviewable conclusions, not secrets or private chain-of-thought.
 
-Use the current branch when no stronger session or PR identifier exists:
+Use the exact runner-provided ref when `DISPATCH_REF` is set. Otherwise use the
+current branch when no stronger session or PR identifier exists. A detached
+checkout must be given an explicit ref; never create the invalid trailing-slash
+fallback.
 
 ```bash
-ref="refs/dispatches/v1/session/$(git branch --show-current)"
+ref=${DISPATCH_REF:-}
+if [ -z "$ref" ]; then
+  branch=$(git branch --show-current)
+  test -n "$branch" || { echo "detached checkout requires DISPATCH_REF" >&2; exit 1; }
+  ref="refs/dispatches/v1/session/$branch"
+fi
+case "$ref" in
+  refs/dispatches/v1/session/?*) ;;
+  *) echo "DISPATCH_REF must be under refs/dispatches/v1/session/" >&2; exit 1 ;;
+esac
+git check-ref-format "$ref"
 zero=0000000000000000000000000000000000000000
 ```
 
@@ -60,12 +73,16 @@ differ.
 
 ## Start And Synchronize
 
-Read local and remote heads without changing either:
+Read the local head without changing it. Only query a remote when `origin`
+exists; benchmark and isolated workspaces may deliberately be local-only:
 
 ```bash
 local=$(git rev-parse -q --verify "$ref^{commit}" || :)
-line=$(git ls-remote --refs origin "$ref")
-remote=${line%%[[:space:]]*}
+remote=
+if git remote get-url origin >/dev/null 2>&1; then
+  line=$(git ls-remote --refs origin "$ref")
+  remote=${line%%[[:space:]]*}
+fi
 ```
 
 If the remote exists and differs, fetch it explicitly:
@@ -77,15 +94,19 @@ remote=$(git rev-parse FETCH_HEAD)
 
 Then:
 
-1. If local is absent or is an ancestor of remote, inspect every unseen
-   dispatch with `git log --reverse --format=fuller <range>`. Only after
-   review, fast-forward with `git update-ref "$ref" "$remote" "${local:-$zero}"`.
-2. If remote is an ancestor of local, publish the local chain with
+1. If remote exists and local is absent or is an ancestor of remote, inspect
+   every unseen dispatch with `git log --reverse --format=fuller <range>`.
+   Only after review, fast-forward with
+   `git update-ref "$ref" "$remote" "${local:-$zero}"`.
+2. If both exist and remote is an ancestor of local, publish the local chain
+   with
    `git push --force-with-lease="$ref:$remote" origin "$local:$ref"`.
-3. If neither is an ancestor, stop. Preserve both tips and recreate unpublished
-   local conclusions on top of the reviewed remote head.
-4. If only local exists, publish it using
+3. If both exist and neither is an ancestor, stop. Preserve both tips and
+   recreate unpublished local conclusions on top of the reviewed remote head.
+4. If only local exists and `origin` exists, publish it using
    `git push --force-with-lease="$ref:" origin "$local:$ref"`.
+5. If no `origin` exists, keep the exact linear chain local and ensure the
+   runner exports its ref and objects before deleting the repository.
 
 Run this synchronization before editing, before each code commit, and before
 handoff. Do not let another remote-aware read silently count as review.
@@ -97,8 +118,9 @@ unless they reveal durable product risk.
 
 ## Append
 
-Immediately before appending, confirm the remote head still equals the reviewed
-local head. If it changed, return to synchronization.
+Immediately before appending, if the remote ref exists, confirm it still equals
+the reviewed local head. If it changed, return to synchronization. Local-only
+writes rely on the same exact compare-and-swap below.
 
 Create the dispatch object without touching the worktree:
 
@@ -132,6 +154,11 @@ compare-and-swap fails, preserve the created object, fetch the winning head,
 review it, and recreate the conclusion with the new parent. Do not retry
 blindly.
 
+`commit-tree` creates ledger objects; it is not a code commit and does not
+change the index or worktree. In isolated evaluation, use a neutral non-secret
+Git author identity supplied by the runner. Do not infer or copy the host
+user's identity.
+
 ## Link Code Commits
 
 After creating a code commit, amend it with the exact ledger state:
@@ -152,6 +179,10 @@ Do not cite a code commit in a remote ledger until that object is reachable
 from the same remote. If publishing code is outside the task, cite exact tests
 and paths instead. Record the versions used when compatibility matters.
 
+When a supervising harness forbids code commits, do not create one merely for
+linkage. Preserve and export the local ledger independently; the run manifest
+must bind the skill digest, exact ledger head, final patch, and validation.
+
 ## Verify And Render
 
 Inspect the chain directly:
@@ -161,13 +192,18 @@ git log --reverse --format=fuller "$ref"
 git rev-list --first-parent "$ref"
 ```
 
-Check that every dispatch uses the empty tree and follows one linear parent:
+Check that every dispatch uses the empty tree and follows one exact linear parent.
+Do not use `--first-parent` for validation because it can conceal a merge side
+parent:
 
 ```bash
 empty=$(git mktree </dev/null)
-git rev-list --first-parent "$ref" |
+previous=
+git rev-list --reverse "$ref" |
 while read -r dispatch; do
   test "$(git show -s --format=%T "$dispatch")" = "$empty" || exit 1
+  test "$(git show -s --format=%P "$dispatch")" = "$previous" || exit 1
+  previous=$dispatch
 done
 ```
 

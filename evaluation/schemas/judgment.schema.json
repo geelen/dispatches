@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["winner", "scores", "unsupportedClaims", "materialAdvantages", "rationale"],
+  "properties": {
+    "winner": {"type": "string", "enum": ["A", "B", "tie"]},
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B", "human"],
+      "properties": {
+        "A": {"$ref": "#/$defs/scores"},
+        "B": {"$ref": "#/$defs/scores"},
+        "human": {"$ref": "#/$defs/scores"}
+      }
+    },
+    "unsupportedClaims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B", "human"],
+      "properties": {
+        "A": {"type": "array", "items": {"type": "string"}},
+        "B": {"type": "array", "items": {"type": "string"}},
+        "human": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "materialAdvantages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B"],
+      "properties": {
+        "A": {"type": "array", "items": {"type": "string"}},
+        "B": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "rationale": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "factualSupport",
+        "intentCoverage",
+        "conceptualGrouping",
+        "reviewerUtility",
+        "validationAccuracy",
+        "riskDisclosure",
+        "humanStyle",
+        "concision"
+      ],
+      "properties": {
+        "factualSupport": {"type": "integer", "minimum": 0, "maximum": 4},
+        "intentCoverage": {"type": "integer", "minimum": 0, "maximum": 4},
+        "conceptualGrouping": {"type": "integer", "minimum": 0, "maximum": 4},
+        "reviewerUtility": {"type": "integer", "minimum": 0, "maximum": 4},
+        "validationAccuracy": {"type": "integer", "minimum": 0, "maximum": 4},
+        "riskDisclosure": {"type": "integer", "minimum": 0, "maximum": 4},
+        "humanStyle": {"type": "integer", "minimum": 0, "maximum": 4},
+        "concision": {"type": "integer", "minimum": 0, "maximum": 4}
+      }
+    }
+  }
+}

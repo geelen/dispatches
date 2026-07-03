@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "id": "public-human-prs-2023-2024-capture-v1",
+  "cases": [
+    {
+      "id": "sqlfluff-sqlfluff-pr-6239",
+      "repository": "sqlfluff/sqlfluff",
+      "pullRequest": 6239,
+      "targetCommit": "7d974294fd99f9a48fd01ab81e16f770e3419348",
+      "evidenceCutoff": "2024-12-03T16:07:10Z",
+      "prompt": "Add opt-in SQL lint rules that detect implicit cross joins and prefer explicit JOIN ... ON syntax. Cover dialect-sensitive and data-changing statement edge cases with focused rule fixtures and document the new rules.",
+      "supervisor": "The accepted review journey rejects unsafe autofixes that can make accidental joins look intentional. Require separate WHERE behavior, useful messages, no unsafe UPDATE/DELETE rewrite, T-SQL coverage, and focused AM08/CV12 fixtures. The implementation may differ from history if those behaviors hold.",
+      "setupCommands": ["uv pip install --target .pr-replay-cache/python --python-version 3.11 --python-platform x86_64-unknown-linux-gnu ."],
+      "validationCommands": ["PYTHONPATH=src:.pr-replay-cache/python python3 -m pytest test/rules/yaml_test_cases_test.py"],
+      "successContract": "AM08 and CV12 detect the intended implicit-join patterns without unsafe data-changing or dialect-specific fixes, and focused fixtures pass.",
+      "setupNotes": "Install the historical Python project before measured work; validation is focused on the two new rules."
+    },
+    {
+      "id": "changesets-changesets-pr-1047",
+      "repository": "changesets/changesets",
+      "pullRequest": 1047,
+      "targetCommit": "bdec3d090d10f623ec98a377c798404b9cfc02f2",
+      "evidenceCutoff": "2024-06-29T22:03:24Z",
+      "prompt": "Allow tagged dependency versions such as canary in Changesets release planning without throwing an invalid-semver comparator error. Preserve correct workspace-range handling and changelog output, with regression tests.",
+      "supervisor": "Review established that ignoring a tagged dependency must not discard valid workspace ranges or emit a misleading dependency changelog entry. Require tests for both tag handling and workspace-range regression behavior.",
+      "setupCommands": ["corepack yarn install --frozen-lockfile"],
+      "setupEnvironment": {"YARN_CACHE_FOLDER": "${WORKSPACE}/.pr-replay-cache/yarn"},
+      "validationCommands": ["git config --global user.email replay@example.invalid && git config --global user.name 'PR Replay' && node_modules/.bin/jest packages/apply-release-plan/src/index.test.ts packages/cli/src/commands/version/version.test.ts --runInBand"],
+      "successContract": "Tagged versions no longer crash release planning, workspace ranges retain their prior semantics, and dependency changelog entries remain accurate.",
+      "setupNotes": "Use the repository-pinned Yarn dependency graph and the two affected Jest suites."
+    },
+    {
+      "id": "urql-graphql-urql-pr-3598",
+      "repository": "urql-graphql/urql",
+      "pullRequest": 3598,
+      "targetCommit": "c2f68f825ad907e0551e082525802c319e1386e0",
+      "evidenceCutoff": "2024-06-18T04:28:09Z",
+      "prompt": "Fix Vue urql query and subscription pause options when pause is supplied through a reactive getter. Preserve imperative pause/resume behavior and add focused reactive tests without breaking supported Vue peer versions.",
+      "supervisor": "The review correction requires writable pause state rather than an immutable computed ref, selective watching of reactive inputs, cleanup, and compatibility with the existing Vue peer range. Accept equivalent designs with the same observable behavior.",
+      "setupCommands": ["corepack pnpm@8.15.9 install --frozen-lockfile --store-dir .pr-replay-cache/pnpm-store"],
+      "setupEnvironment": {"CYPRESS_INSTALL_BINARY": "0"},
+      "validationCommands": ["node_modules/.bin/vitest --config vitest.config.ts packages/vue-urql/src/useQuery.test.ts packages/vue-urql/src/useSubscription.test.ts --run"],
+      "successContract": "Getter-backed pause values react correctly, imperative pause/resume remains writable, watchers are cleaned up, and focused Vue tests pass.",
+      "setupNotes": "Install the pinned pnpm monorepo and run only the Vue package tests."
+    },
+    {
+      "id": "tilt-dev-tilt-pr-6371",
+      "repository": "tilt-dev/tilt",
+      "pullRequest": 6371,
+      "targetCommit": "ff1d5f8a699fee31fc2e66ccfda1ca396bc3c427",
+      "evidenceCutoff": "2024-05-20T16:18:04Z",
+      "prompt": "Support extension-repository load hosts and repository-wide Git subpaths so monorepo extension libraries can be registered once and loaded by host-prefixed names. Validate invalid URL combinations and cover explicit and automatic registration.",
+      "supervisor": "Maintainer review replaced vague prefix/path behavior with explicit load_host and git_subpath concepts, rejected invalid file-URL combinations, and required registration logic that is separately testable. Generated API artifacts must remain consistent.",
+      "setupCommands": ["go mod download"],
+      "setupEnvironment": {
+        "GOMODCACHE": "${WORKSPACE}/.pr-replay-cache/go-mod",
+        "GOCACHE": "${WORKSPACE}/.pr-replay-cache/go-build"
+      },
+      "validationCommands": ["GOPROXY=off go test ./internal/controllers/core/extension ./internal/tiltfile/tiltextension ./internal/tiltfile/v1alpha1"],
+      "successContract": "Host-prefixed discovery, repository subpaths, explicit registration, invalid combinations, and generated API-facing behavior are covered by focused Go tests.",
+      "setupNotes": "Warm the Go module cache; use affected packages rather than Docker- or Kubernetes-dependent suites."
+    },
+    {
+      "id": "shuttle-hq-shuttle-pr-943",
+      "repository": "shuttle-hq/shuttle",
+      "pullRequest": 943,
+      "targetCommit": "19ff27c8f2b5cbaa2bf59e5377d5ac7d131c1601",
+      "evidenceCutoff": "2023-06-08T13:32:58Z",
+      "prompt": "Expose richer deployment source metadata across Shuttle common models, persistence, handlers, and the CLI, including commit identity, branch, dirty state, and a bounded summary compatible with existing deployments.",
+      "supervisor": "Review requires nullable legacy dirty state, bounded commit summaries, and an explicit serialization contract across migrations, persistence, API models, and client rendering. Historical rows must continue to decode safely.",
+      "setupCommands": ["mkdir -p \"$CARGO_HOME/bin\" && cp \"$(command -v rustup)\" \"$CARGO_HOME/bin/rustup\" && rustup toolchain install 1.73.0 --profile minimal && PATH=\"$RUSTUP_HOME/toolchains/1.73.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo fetch --locked"],
+      "setupEnvironment": {
+        "CARGO_HOME": "${WORKSPACE}/.pr-replay-cache/cargo",
+        "CARGO_TARGET_DIR": "${WORKSPACE}/.pr-replay-cache/target",
+        "RUSTUP_HOME": "${WORKSPACE}/.pr-replay-cache/rustup"
+      },
+      "validationCommands": [
+        "PATH=\"$RUSTUP_HOME/toolchains/1.73.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo test --offline --locked -p shuttle-common --features persist",
+        "PATH=\"$RUSTUP_HOME/toolchains/1.73.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo test --offline --locked -p shuttle-deployer persistence::tests",
+        "PATH=\"$RUSTUP_HOME/toolchains/1.73.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo check --offline --locked -p shuttle-deployer",
+        "PATH=\"$RUSTUP_HOME/toolchains/1.73.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo check --offline --locked -p cargo-shuttle"
+      ],
+      "successContract": "New deployment metadata round-trips through persistence and APIs, legacy nullable state is safe, summaries are bounded, and focused Rust tests pass.",
+      "setupNotes": "Warm the locked Cargo graph; run persistence tests plus deployer and CLI compile checks while excluding unrelated deployer runtime tests that launch networked Cargo builds."
+    },
+    {
+      "id": "prefix-dev-pixi-pr-602",
+      "repository": "prefix-dev/pixi",
+      "pullRequest": 602,
+      "targetCommit": "3a791252ac76e08be9497a465986ff166127deb0",
+      "evidenceCutoff": "2024-01-06T10:29:59Z",
+      "prompt": "Add a --pypi mode to pixi remove that removes PyPI dependencies from the manifest. Handle target-specific dependency tables, batch errors, and save failures without reporting removals that were not persisted.",
+      "supervisor": "Review exposed target-specific PyPI tables and transactional batch semantics: inspect all relevant targets, collect all errors, return failure when any removal fails, and print success only after the manifest saves.",
+      "setupCommands": ["mkdir -p \"$CARGO_HOME/bin\" && cp \"$(command -v rustup)\" \"$CARGO_HOME/bin/rustup\" && rustup toolchain install 1.73.0 --profile minimal && PATH=\"$RUSTUP_HOME/toolchains/1.73.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo fetch --locked"],
+      "setupEnvironment": {
+        "CARGO_HOME": "${WORKSPACE}/.pr-replay-cache/cargo",
+        "CARGO_TARGET_DIR": "${WORKSPACE}/.pr-replay-cache/target",
+        "RUSTUP_HOME": "${WORKSPACE}/.pr-replay-cache/rustup"
+      },
+      "validationCommands": ["PATH=\"$RUSTUP_HOME/toolchains/1.73.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo test --offline --locked remove"],
+      "successContract": "PyPI removal handles default and target-specific tables, aggregates errors, persists atomically, and passes focused manifest tests.",
+      "setupNotes": "Warm the locked Cargo graph and run the focused manifest snapshot test."
+    },
+    {
+      "id": "prefix-dev-pixi-pr-1069",
+      "repository": "prefix-dev/pixi",
+      "pullRequest": 1069,
+      "targetCommit": "19f5ba6f9cacae94046334c58294c687faf7a19f",
+      "evidenceCutoff": "2024-04-03T13:46:15Z",
+      "prompt": "Add a pixi tree command that renders normal, filtered, and inverted dependency trees across Conda and PyPI packages, including versions and repeated-dependency markers.",
+      "supervisor": "Review requires normalized PyPI distribution identities, correct mixed Conda/PyPI edges, virtual dependency handling, cycle/repeat safety, and leaf nodes displaying their own rather than their parent's version.",
+      "setupCommands": ["mkdir -p \"$CARGO_HOME/bin\" && cp \"$(command -v rustup)\" \"$CARGO_HOME/bin/rustup\" && rustup toolchain install 1.76.0 --profile minimal && PATH=\"$RUSTUP_HOME/toolchains/1.76.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo fetch --locked"],
+      "setupEnvironment": {
+        "CARGO_BUILD_JOBS": "2",
+        "CARGO_HOME": "${WORKSPACE}/.pr-replay-cache/cargo",
+        "CARGO_TARGET_DIR": "${WORKSPACE}/.pr-replay-cache/target",
+        "RUSTUP_HOME": "${WORKSPACE}/.pr-replay-cache/rustup"
+      },
+      "validationCommands": [
+        "PATH=\"$RUSTUP_HOME/toolchains/1.76.0-x86_64-unknown-linux-gnu/bin:$PATH\" cargo build --offline --locked --bin pixi",
+        "PIXI_BETA_WARNING_OFF=true NO_COLOR=1 \"$CARGO_TARGET_DIR/debug/pixi\" tree --manifest-path examples/pypi/pixi.toml --locked --no-install > /tmp/pr-replay-tree-normal.txt && grep -F '├── python 3.11.8' /tmp/pr-replay-tree-normal.txt && grep -F '├── flask 3.0.2' /tmp/pr-replay-tree-normal.txt && grep -F 'plot_antenna 1.8' /tmp/pr-replay-tree-normal.txt && grep -F '(*)' /tmp/pr-replay-tree-normal.txt",
+        "PIXI_BETA_WARNING_OFF=true NO_COLOR=1 \"$CARGO_TARGET_DIR/debug/pixi\" tree flask --manifest-path examples/pypi/pixi.toml --locked --no-install > /tmp/pr-replay-tree-filtered.txt && grep -F '└── flask 3.0.2' /tmp/pr-replay-tree-filtered.txt && grep -F 'markupsafe 2.1.5 (*)' /tmp/pr-replay-tree-filtered.txt",
+        "PIXI_BETA_WARNING_OFF=true NO_COLOR=1 \"$CARGO_TARGET_DIR/debug/pixi\" tree -i certifi --manifest-path examples/pypi/pixi.toml --locked --no-install > /tmp/pr-replay-tree-inverted.txt && grep -F 'certifi 2024.2.2' /tmp/pr-replay-tree-inverted.txt && grep -F '└── requests 2.31.0' /tmp/pr-replay-tree-inverted.txt && grep -F '└── tensorflow 2.14.0' /tmp/pr-replay-tree-inverted.txt"
+      ],
+      "successContract": "The Pixi binary builds and normal, filtered, and inverted tree executions over the locked mixed Conda/PyPI example preserve normalized identities, package versions, dependency direction, and repeated-node markers.",
+      "setupNotes": "Warm the locked Cargo graph; validate the accepted command directly because the historical PR added no tests and the repository-wide integration-test link exceeds the replay container's resource envelope."
+    },
+    {
+      "id": "go-task-task-pr-1204",
+      "repository": "go-task/task",
+      "pullRequest": 1204,
+      "targetCommit": "2ddcc6cecf622b6329d45ec533bf8a98d49cc31c",
+      "evidenceCutoff": "2023-06-30T01:13:42Z",
+      "prompt": "Let tasks declare required variables and fail before execution with a useful error when any are missing. Expose the contract through the Go API, CLI exit behavior, documentation, and JSON schema.",
+      "supervisor": "Review requires error-only control flow rather than a redundant boolean, a dedicated public exit code, API documentation, and manual schema consistency. Multiple missing variables should be reported coherently.",
+      "setupCommands": ["go mod download"],
+      "setupEnvironment": {
+        "GOMODCACHE": "${WORKSPACE}/.pr-replay-cache/go-mod",
+        "GOCACHE": "${WORKSPACE}/.pr-replay-cache/go-build"
+      },
+      "validationCommands": [
+        "set -e; GOPROXY=off go test ./... -run '^$'; GOPROXY=off go build -o .pr-replay-cache/task-bin ./cmd/task; tmp=$(mktemp -d); printf '%s\\n' \"version: '3'\" 'tasks:' '  default:' '    requires:' '      vars: [NEEDED]' '    cmds: [true]' > \"$tmp/Taskfile.yml\"; set +e; output=$(.pr-replay-cache/task-bin --dir \"$tmp\" 2>&1); code=$?; set -e; test \"$code\" -eq 206; printf '%s' \"$output\" | grep -q 'missing required variables: NEEDED'; NEEDED=present .pr-replay-cache/task-bin --dir \"$tmp\""
+      ],
+      "successContract": "Required variables are checked before task execution, missing variables produce the documented error/exit code, schema and docs agree, and Go tests pass.",
+      "setupNotes": "Warm Go modules; the repository test suite requires no external service."
+    },
+    {
+      "id": "casey-just-pr-1704",
+      "repository": "casey/just",
+      "pullRequest": 1704,
+      "targetCommit": "a811ed66a346c4e496af144469d4744f911ec713",
+      "evidenceCutoff": "2024-01-12T20:38:23Z",
+      "prompt": "Add a global setting that suppresses recipe command echoing while allowing an individual recipe to opt back into normal echo behavior. Preserve line-level @ suppression and CLI quiet semantics, with integration tests.",
+      "supervisor": "Review corrected the interaction among global quiet mode, per-recipe no-quiet, line-level @ suppression, and CLI quietness. Require a behavior matrix rather than a single happy-path test.",
+      "setupCommands": ["cargo fetch --locked"],
+      "setupEnvironment": {
+        "CARGO_HOME": "${WORKSPACE}/.pr-replay-cache/cargo",
+        "CARGO_TARGET_DIR": "${WORKSPACE}/.pr-replay-cache/target"
+      },
+      "validationCommands": ["cargo test --offline --locked --lib", "cargo test --offline --locked quiet"],
+      "successContract": "Global, per-recipe, line-level, and CLI quiet controls compose correctly and the focused integration matrix passes.",
+      "setupNotes": "Warm the locked Cargo graph and run quiet-related integration tests."
+    },
+    {
+      "id": "casey-just-pr-1822",
+      "repository": "casey/just",
+      "pullRequest": 1822,
+      "targetCommit": "5910eb9c4f0c1dd32a435fe2d4dac5cc20ba70cf",
+      "evidenceCutoff": "2024-01-11T23:50:04Z",
+      "prompt": "Add built-in functions that return standard home, cache, config, data, and executable directories using platform conventions. Return useful errors for unavailable or non-Unicode paths and cover platform-sensitive behavior.",
+      "supervisor": "Review rejects lossy UTF-8 conversion because it can return a path that cannot be reopened. Require fallible conversion, contextual directory-specific errors, and invalid-Unicode coverage where supported.",
+      "setupCommands": ["cargo fetch --locked"],
+      "setupEnvironment": {
+        "CARGO_HOME": "${WORKSPACE}/.pr-replay-cache/cargo",
+        "CARGO_TARGET_DIR": "${WORKSPACE}/.pr-replay-cache/target"
+      },
+      "validationCommands": ["cargo test --offline --locked --lib", "cargo test --offline --locked directories"],
+      "successContract": "Directory functions follow platform conventions, fail contextually rather than converting lossily, and pass standard-directory tests.",
+      "setupNotes": "Warm the locked Cargo graph and run directory-related tests; platform-specific cases may be conditionally compiled."
+    }
+  ]
+}

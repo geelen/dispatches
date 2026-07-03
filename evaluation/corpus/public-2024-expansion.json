@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "id": "public-human-prs-2023-2024-expansion-v2",
+  "selectedAt": "2026-07-02",
+  "selectionPolicy": {
+    "mergedBefore": "2025-01-01T00:00:00Z",
+    "humanAuthorshipChecked": true,
+    "targetRepositoryProfile": "Established, mid-tier open-source projects with locally reproducible focused tests.",
+    "targetReviewJourney": "A bounded implementation with a material human review correction or explicit regression-test request.",
+    "notes": [
+      "These ten cases extend, rather than replace, public-2024.json.",
+      "All locked-test cases for the expanded experiment come from this previously unseen set.",
+      "Repository star counts are discovery metadata only, recorded at selection time."
+    ]
+  },
+  "languages": ["Python", "TypeScript", "Go", "Rust"],
+  "cases": [
+    {
+      "id": "encode-httpx-pr-2990",
+      "repository": "encode/httpx",
+      "pullRequest": 2990,
+      "url": "https://github.com/encode/httpx/pull/2990",
+      "mergedAt": "2023-12-15T11:35:16Z",
+      "language": "Python",
+      "repositoryStarsAtSelection": 15328,
+      "change": {"additions": 113, "deletions": 42, "files": 2, "commits": 13},
+      "split": "development",
+      "reviewEvidence": {
+        "author": "lovelydinosaur",
+        "reviewer": "jkseppan",
+        "commentUrl": "https://github.com/encode/httpx/pull/2990#discussion_r1424884213",
+        "addressingCommits": ["0d8cc4b001e46e290550e02862a4d040bce0be43"]
+      },
+      "reviewCorrection": "Review required the comments and tests to accurately distinguish preservation of existing percent escapes from encoding of form-provided values, while retaining slash behavior in raw query strings.",
+      "setupRisk": "Pinned Python test requirements are broad but the measured validation is one URL-model module."
+    },
+    {
+      "id": "pallets-click-pr-2811",
+      "repository": "pallets/click",
+      "pullRequest": 2811,
+      "url": "https://github.com/pallets/click/pull/2811",
+      "mergedAt": "2024-11-30T00:45:29Z",
+      "language": "Python",
+      "repositoryStarsAtSelection": 17555,
+      "change": {"additions": 160, "deletions": 6, "files": 3, "commits": 2},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "kdeldycke",
+        "reviewer": "AndreasBackx",
+        "commentUrl": "https://github.com/pallets/click/pull/2811#discussion_r1862768146",
+        "addressingCommits": ["ab270b4617a4a743aecce51442cb5613d4aa33f4"]
+      },
+      "reviewCorrection": "The generated help option needed a typed, constructor-initialized cache so identity-based eager option ordering remained stable without an untyped getattr fallback.",
+      "setupRisk": "Low; the regression is isolated to Click command parsing tests."
+    },
+    {
+      "id": "pytest-dev-pytest-pr-12168",
+      "repository": "pytest-dev/pytest",
+      "pullRequest": 12168,
+      "url": "https://github.com/pytest-dev/pytest/pull/12168",
+      "mergedAt": "2024-04-06T20:18:19Z",
+      "language": "Python",
+      "repositoryStarsAtSelection": 14291,
+      "change": {"additions": 35, "deletions": 20, "files": 3, "commits": 1},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "tamird",
+        "reviewer": "RonnyPfannschmidt",
+        "commentUrl": "https://github.com/pytest-dev/pytest/pull/12168#discussion_r1549583924",
+        "addressingCommits": ["2e65f4e3ac81dd5e294839441262b8b112ba18bd"]
+      },
+      "reviewCorrection": "Review turned repeated cache-support-file writes into an atomic same-parent temporary-directory rename, avoiding races and cross-filesystem fallback behavior.",
+      "setupRisk": "Pytest self-tests need the development extra but the affected cache-provider suite is focused."
+    },
+    {
+      "id": "pypa-pipx-pr-1390",
+      "repository": "pypa/pipx",
+      "pullRequest": 1390,
+      "url": "https://github.com/pypa/pipx/pull/1390",
+      "mergedAt": "2024-06-30T12:38:07Z",
+      "language": "Python",
+      "repositoryStarsAtSelection": 12860,
+      "change": {"additions": 58, "deletions": 2, "files": 4, "commits": 4},
+      "split": "development",
+      "reviewEvidence": {
+        "author": "guysalt",
+        "reviewer": "chrysle",
+        "commentUrl": "https://github.com/pypa/pipx/pull/1390#discussion_r1590222860",
+        "addressingCommits": [
+          "5d371029342272cdc827d87d314f41cd26909aa7",
+          "317de7b5895455a5f117157b88169c5f6d674e8e",
+          "72f7f910cecd2693b2d6c565b36cb0e78fcc4191",
+          "6de8ebf4317deb20c4b74a8c4a96bf2033241a20"
+        ]
+      },
+      "reviewCorrection": "Constraint paths must become absolute for both compact and separated -c/--constraint spellings, while malformed or missing paths remain pip errors rather than custom validation.",
+      "setupRisk": "Focused install tests use pipx's local package fixtures and temporary environments."
+    },
+    {
+      "id": "go-git-go-git-pr-1301",
+      "repository": "go-git/go-git",
+      "pullRequest": 1301,
+      "url": "https://github.com/go-git/go-git/pull/1301",
+      "mergedAt": "2024-12-29T22:16:18Z",
+      "language": "Go",
+      "repositoryStarsAtSelection": 7595,
+      "change": {"additions": 19, "deletions": 7, "files": 2, "commits": 1},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "aymanbagabas",
+        "reviewer": "pjbgf",
+        "commentUrl": "https://github.com/go-git/go-git/pull/1301#pullrequestreview-2525012238",
+        "addressingCommits": [
+          "b63ab3b20651bf7365ba013cc80792c8fbe199db"
+        ]
+      },
+      "reviewCorrection": "This low-steering case was approved without requested changes after distinguishing clean EOF from malformed packets, returning payload bytes without the length prefix, and representing protocol control packets as nil payloads.",
+      "setupRisk": "Go module download is moderate; validation is limited to the pkt-line format package."
+    },
+    {
+      "id": "trpc-trpc-pr-5119",
+      "repository": "trpc/trpc",
+      "pullRequest": 5119,
+      "url": "https://github.com/trpc/trpc/pull/5119",
+      "mergedAt": "2023-12-15T00:40:03Z",
+      "language": "TypeScript",
+      "repositoryStarsAtSelection": 40389,
+      "change": {"additions": 92, "deletions": 4, "files": 2, "commits": 2},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "avarayr",
+        "reviewer": "KATT",
+        "commentUrl": "https://github.com/trpc/trpc/pull/5119#pullrequestreview-1760637559",
+        "addressingCommits": ["bf1fcfe872cd1e95dacb5f2af0df9212e0a45f11"]
+      },
+      "reviewCorrection": "A WebSocket reconnect state fix was not acceptable without a regression test that exercises connection loss and verifies the connecting state during reconnection.",
+      "setupRisk": "The pnpm monorepo is large; browser downloads are disabled and validation is limited to the WebSocket server test."
+    },
+    {
+      "id": "rs-zerolog-pr-559",
+      "repository": "rs/zerolog",
+      "pullRequest": 559,
+      "url": "https://github.com/rs/zerolog/pull/559",
+      "mergedAt": "2023-07-25T13:47:19Z",
+      "language": "Go",
+      "repositoryStarsAtSelection": 12440,
+      "change": {"additions": 131, "deletions": 20, "files": 7, "commits": 1},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "danielbprice",
+        "reviewer": "rs",
+        "commentUrl": "https://github.com/rs/zerolog/pull/559#discussion_r1238303913",
+        "addressingCommits": ["f76e8e4ddffb6a8b799eaad668548eee717a57c1"]
+      },
+      "reviewCorrection": "Context propagation through hooks needed an idiomatic accessor and explicit nil-event behavior so disabled events remain safe.",
+      "setupRisk": "Low; the Go module and its hook tests are self-contained."
+    },
+    {
+      "id": "charmbracelet-lipgloss-pr-253",
+      "repository": "charmbracelet/lipgloss",
+      "pullRequest": 253,
+      "url": "https://github.com/charmbracelet/lipgloss/pull/253",
+      "mergedAt": "2024-01-30T22:38:39Z",
+      "language": "Go",
+      "repositoryStarsAtSelection": 11497,
+      "change": {"additions": 31, "deletions": 2, "files": 2, "commits": 1},
+      "split": "development",
+      "reviewEvidence": {
+        "author": "mikelorant",
+        "reviewer": "meowgorithm",
+        "commentUrl": "https://github.com/charmbracelet/lipgloss/pull/253#pullrequestreview-1852355065",
+        "addressingCommits": ["db8e9992a153bca245fb94d1765a5560a9839fd3"]
+      },
+      "reviewCorrection": "The empty-string padding fix needed a table-driven rendering regression test, requiring a small helper refactor so the output could be asserted directly.",
+      "setupRisk": "Low; standard Go tests cover the rendering edge case."
+    },
+    {
+      "id": "jdx-mise-pr-2036",
+      "repository": "jdx/mise",
+      "pullRequest": 2036,
+      "url": "https://github.com/jdx/mise/pull/2036",
+      "mergedAt": "2024-05-06T22:52:20Z",
+      "language": "Rust",
+      "repositoryStarsAtSelection": 30347,
+      "change": {"additions": 53, "deletions": 6, "files": 4, "commits": 1},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "roele",
+        "reviewer": "jdx",
+        "commentUrl": "https://github.com/jdx/mise/pull/2036#discussion_r1591432778",
+        "addressingCommits": ["7d6b26a9c74117c4a2eed20b88b9892b105ea69d"]
+      },
+      "reviewCorrection": "Pruning broken tracked and trusted configuration links needed parity with tool pruning, including separate --configs/--tools selection and a non-destructive --dry-run path.",
+      "setupRisk": "The Rust binary has a broad dependency graph, but the accepted behavior can be exercised with an isolated MISE_STATE_DIR."
+    },
+    {
+      "id": "clap-rs-clap-pr-5181",
+      "repository": "clap-rs/clap",
+      "pullRequest": 5181,
+      "url": "https://github.com/clap-rs/clap/pull/5181",
+      "mergedAt": "2023-10-24T16:43:32Z",
+      "language": "Rust",
+      "repositoryStarsAtSelection": 16534,
+      "change": {"additions": 67, "deletions": 24, "files": 4, "commits": 1},
+      "split": "test",
+      "reviewEvidence": {
+        "author": "alexcrichton",
+        "reviewer": "epage",
+        "commentUrl": "https://github.com/clap-rs/clap/pull/5181#discussion_r1369202148",
+        "addressingCommits": ["9a9aabc178b3d28d534b867e171bd0ef6ab0f148"]
+      },
+      "reviewCorrection": "The smaller negative-number recognizer had to retain exponent handling and parser behavior while acknowledging existing NaN and infinity limitations.",
+      "setupRisk": "Low; the clap_lex crate has focused parser tests and a locked Cargo graph."
+    }
+  ]
+}
