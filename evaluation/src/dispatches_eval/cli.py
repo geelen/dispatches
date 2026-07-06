@@ -27,7 +27,7 @@ def _path(value: str) -> Path:
 
 
 def parser() -> argparse.ArgumentParser:
-    result = argparse.ArgumentParser(prog="handover-eval")
+    result = argparse.ArgumentParser(prog="dispatches-eval")
     commands = result.add_subparsers(dest="command", required=True)
 
     doctor = commands.add_parser(
@@ -205,7 +205,7 @@ def main(argv: list[str] | None = None) -> None:
             bundle_directory=args.bundle,
             run_directory=args.run,
             workspace=args.workspace,
-            handover_ref=args.ref,
+            dispatch_ref=args.ref,
             output=args.output,
             skill_path=args.skill,
         )
@@ -219,7 +219,7 @@ def main(argv: list[str] | None = None) -> None:
             skill_path=args.skill,
             references=args.references,
             worker_instruction_suffix=args.worker_instruction_suffix,
-            handover_ref=args.ref,
+            dispatch_ref=args.ref,
             profile=ReplayProfile(
                 worker_model=args.worker_model,
                 supervisor_model=args.supervisor_model,

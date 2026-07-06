@@ -225,7 +225,7 @@ def run_optimization_loop(
     version_method = getattr(client, "version", None)
     inference_codex_version = version_method() if callable(version_method) else None
     worker_image = str(config.get("workerContainerImage", "pr-replay-runtime:latest"))
-    seed = str(config.get("seed", "handover-eval-v1"))
+    seed = str(config.get("seed", "dispatches-eval-v1"))
     iterations = (
         int(config.get("iterations", 1))
         if iterations_override is None
@@ -319,7 +319,7 @@ def run_optimization_loop(
             sealed_path = case_root / "replay" / "case"
             result_path = case_root / "judgment.json"
             result_identity_path = case_root / "judgment.identity.json"
-            handover_ref = (
+            dispatch_ref = (
                 f"refs/dispatches/v1/session/eval-{_slug(run_label)}-{_slug(case_id)}"
             )
             replay_identity = replay_source_identity(
@@ -328,7 +328,7 @@ def run_optimization_loop(
                 skill_path=candidate_skill,
                 references=references,
                 worker_instruction_suffix=worker_instruction_suffix,
-                handover_ref=handover_ref,
+                dispatch_ref=dispatch_ref,
                 profile=replay_profile,
                 worker_container_image=worker_image,
             )
@@ -357,7 +357,7 @@ def run_optimization_loop(
                         skill_path=candidate_skill,
                         references=references,
                         worker_instruction_suffix=worker_instruction_suffix,
-                        handover_ref=handover_ref,
+                        dispatch_ref=dispatch_ref,
                         profile=replay_profile,
                         worker_container_image=worker_image,
                     )
@@ -397,7 +397,7 @@ def run_optimization_loop(
                 skill_path=candidate_skill,
                 references=references,
                 worker_instruction_suffix=worker_instruction_suffix,
-                handover_ref=handover_ref,
+                dispatch_ref=dispatch_ref,
                 profile=replay_profile,
                 worker_container_image=worker_image,
             )

@@ -7,14 +7,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from handover_eval.codex import Completion
-from handover_eval.evaluation import judge_pair, summarize_results
-from handover_eval.experiment import (
+from dispatches_eval.codex import Completion
+from dispatches_eval.evaluation import judge_pair, summarize_results
+from dispatches_eval.experiment import (
     _generation_repeat_consistency,
     validate_generation_artifacts,
 )
-from handover_eval.prompting import DIMENSIONS
-from handover_eval.util import EvaluationError, sha256_file
+from dispatches_eval.prompting import DIMENSIONS
+from dispatches_eval.util import EvaluationError, sha256_file
 
 
 def scores(value: int) -> dict[str, int]:

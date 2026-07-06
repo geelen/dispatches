@@ -6,15 +6,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from handover_eval.codex import Completion
-from handover_eval.loop import (
+from dispatches_eval.codex import Completion
+from dispatches_eval.loop import (
     _load_config,
     _require_artifact_identity,
     _selection_pool,
     _write_artifact_identity,
     run_optimization_loop,
 )
-from handover_eval.util import EvaluationError, sha256_tree
+from dispatches_eval.util import EvaluationError, sha256_tree
 
 
 class NoInferenceClient:
@@ -125,11 +125,11 @@ class LoopTests(unittest.TestCase):
             config.write_text(json.dumps(value), encoding="utf-8")
             with (
                 patch(
-                    "handover_eval.loop.run_replay_and_export",
+                    "dispatches_eval.loop.run_replay_and_export",
                     side_effect=EvaluationError("worker instruction blocked ledger"),
                 ),
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
             ):
@@ -158,11 +158,11 @@ class LoopTests(unittest.TestCase):
             config.write_text(json.dumps(value), encoding="utf-8")
             with (
                 patch(
-                    "handover_eval.loop.run_replay_and_export",
+                    "dispatches_eval.loop.run_replay_and_export",
                     side_effect=EvaluationError("diagnostic replay failure"),
                 ),
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
             ):
@@ -189,11 +189,11 @@ class LoopTests(unittest.TestCase):
             output = root / "run"
             with (
                 patch(
-                    "handover_eval.loop.run_replay_and_export",
+                    "dispatches_eval.loop.run_replay_and_export",
                     side_effect=EvaluationError("diagnostic replay failure"),
                 ),
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
             ):
@@ -208,7 +208,7 @@ class LoopTests(unittest.TestCase):
             result.write_text(json.dumps(retained), encoding="utf-8")
             with (
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
                 self.assertRaisesRegex(EvaluationError, "artifactSha256"),
@@ -229,11 +229,11 @@ class LoopTests(unittest.TestCase):
             output = root / "run"
             with (
                 patch(
-                    "handover_eval.loop.run_replay_and_export",
+                    "dispatches_eval.loop.run_replay_and_export",
                     side_effect=EvaluationError("diagnostic replay failure"),
                 ),
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
             ):
@@ -248,7 +248,7 @@ class LoopTests(unittest.TestCase):
             summary.write_text(json.dumps(retained), encoding="utf-8")
             with (
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
                 self.assertRaisesRegex(EvaluationError, "artifactSha256"),
@@ -269,11 +269,11 @@ class LoopTests(unittest.TestCase):
             output = root / "run"
             with (
                 patch(
-                    "handover_eval.loop.run_replay_and_export",
+                    "dispatches_eval.loop.run_replay_and_export",
                     side_effect=EvaluationError("diagnostic replay failure"),
                 ),
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
             ):
@@ -284,11 +284,11 @@ class LoopTests(unittest.TestCase):
                 )
             with (
                 patch(
-                    "handover_eval.loop.run_replay_and_export",
+                    "dispatches_eval.loop.run_replay_and_export",
                     side_effect=AssertionError("optimization replayed after test lock"),
                 ),
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
             ):
@@ -306,11 +306,11 @@ class LoopTests(unittest.TestCase):
             output = root / "run"
             with (
                 patch(
-                    "handover_eval.loop.run_replay_and_export",
+                    "dispatches_eval.loop.run_replay_and_export",
                     side_effect=EvaluationError("diagnostic replay failure"),
                 ),
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
             ):
@@ -326,11 +326,11 @@ class LoopTests(unittest.TestCase):
             )
             with (
                 patch(
-                    "handover_eval.loop.run_replay_and_export",
+                    "dispatches_eval.loop.run_replay_and_export",
                     side_effect=AssertionError("unexpected replay"),
                 ),
                 patch(
-                    "handover_eval.loop.replay_source_identity",
+                    "dispatches_eval.loop.replay_source_identity",
                     return_value=REPLAY_IDENTITY,
                 ),
                 self.assertRaisesRegex(EvaluationError, "generatorSha256"),

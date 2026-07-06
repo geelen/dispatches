@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from handover_eval.prompting import encode_untrusted, render_generator_prompt
-from handover_eval.util import EvaluationError
+from dispatches_eval.prompting import encode_untrusted, render_generator_prompt
+from dispatches_eval.util import EvaluationError
 
 
 class FakeCase:

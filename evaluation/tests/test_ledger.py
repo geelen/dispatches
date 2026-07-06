@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from handover_eval.ledger import export_ledger, read_ledger, validate_ref_name
-from handover_eval.util import EvaluationError
+from dispatches_eval.ledger import export_ledger, read_ledger, validate_ref_name
+from dispatches_eval.util import EvaluationError
 
 
 REF = "refs/dispatches/v1/session/test-trial"

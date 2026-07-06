@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from handover_eval.artifacts import _reference_overlap, export_replay_case, load_case
-from handover_eval.util import EvaluationError
+from dispatches_eval.artifacts import _reference_overlap, export_replay_case, load_case
+from dispatches_eval.util import EvaluationError
 
 
 REF = "refs/dispatches/v1/session/case-trial"
@@ -124,7 +124,7 @@ class ArtifactTests(unittest.TestCase):
             bundle_directory=self.bundle,
             run_directory=self.run,
             workspace=self.workspace,
-            handover_ref=REF,
+            dispatch_ref=REF,
             output=self.output,
             skill_path=self.skill,
         )
@@ -148,7 +148,7 @@ class ArtifactTests(unittest.TestCase):
                 bundle_directory=self.bundle,
                 run_directory=self.run,
                 workspace=self.workspace,
-                handover_ref=REF,
+                dispatch_ref=REF,
                 output=self.output,
                 skill_path=self.skill,
             )

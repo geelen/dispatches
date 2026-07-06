@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from handover_eval.replay import (
+from dispatches_eval.replay import (
     ReplayProfile,
     _copy_profiled_bundle,
     _create_worker_skill,
@@ -17,7 +17,7 @@ from handover_eval.replay import (
     _write_replay_staging_identity,
     replay_source_identity,
 )
-from handover_eval.util import EvaluationError
+from dispatches_eval.util import EvaluationError
 
 
 class ReplayProfileTests(unittest.TestCase):
@@ -55,7 +55,7 @@ class ReplayProfileTests(unittest.TestCase):
                 destination=root / "profiled",
                 skill_path=skill,
                 references=references,
-                handover_ref="refs/dispatches/v1/session/test",
+                dispatch_ref="refs/dispatches/v1/session/test",
             )
             metadata = json.loads(
                 (profiled / "bundle.json").read_text(encoding="utf-8")
@@ -114,11 +114,11 @@ class ReplayProfileTests(unittest.TestCase):
                 "skill_path": skill,
                 "references": references,
                 "worker_instruction_suffix": suffix,
-                "handover_ref": "refs/dispatches/v1/session/test",
+                "dispatch_ref": "refs/dispatches/v1/session/test",
                 "profile": ReplayProfile("worker", "supervisor"),
                 "worker_container_image": "image",
             }
-            with patch("handover_eval.replay._image_identity", return_value="image-id"):
+            with patch("dispatches_eval.replay._image_identity", return_value="image-id"):
                 first = replay_source_identity(**arguments)  # type: ignore[arg-type]
                 protocol.write_text("second\n", encoding="utf-8")
                 second = replay_source_identity(**arguments)  # type: ignore[arg-type]

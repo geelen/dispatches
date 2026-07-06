@@ -38,7 +38,7 @@ def _copy_profiled_bundle(
     destination: Path,
     skill_path: Path,
     references: Path,
-    handover_ref: str,
+    dispatch_ref: str,
 ) -> Path:
     """Create an ignored bundle with a readable project mirror of the worker skill."""
     shutil.copytree(bundle.resolve(), destination)
@@ -88,7 +88,7 @@ def _copy_profiled_bundle(
     ]
     setup["environment"] = {
         **dict(setup.get("environment") or {}),
-        **benchmark_git_environment(handover_ref),
+        **benchmark_git_environment(dispatch_ref),
     }
     write_json(metadata_path, metadata)
     return destination
@@ -165,13 +165,13 @@ def _require_worker_skill_attestation(
 
 
 def _require_dispatch_export(
-    *, run_directory: Path, handover_ref: str, expected_head: str
+    *, run_directory: Path, dispatch_ref: str, expected_head: str
 ) -> dict[str, str]:
     artifact_directory = run_directory / "artifacts"
     manifest_path = artifact_directory / "dispatch-refs-v1.json"
     bundle_path = artifact_directory / "dispatch-refs-v1.bundle"
     manifest = read_json(manifest_path)
-    expected_refs = [{"ref": handover_ref, "commit": expected_head}]
+    expected_refs = [{"ref": dispatch_ref, "commit": expected_head}]
     if (
         not isinstance(manifest, dict)
         or manifest.get("schemaVersion") != 1
@@ -197,7 +197,7 @@ def _require_dispatch_export(
     )
     if (
         heads.returncode != 0
-        or heads.stdout.strip() != f"{expected_head} {handover_ref}"
+        or heads.stdout.strip() != f"{expected_head} {dispatch_ref}"
     ):
         raise EvaluationError("PR Replay dispatch-ref bundle head is invalid")
     return {
@@ -270,12 +270,12 @@ def replay_source_identity(
     skill_path: Path,
     references: Path,
     worker_instruction_suffix: Path,
-    handover_ref: str,
+    dispatch_ref: str,
     profile: ReplayProfile,
     worker_container_image: str,
 ) -> dict[str, Any]:
     """Return every mutable source identity that can affect a replay."""
-    validate_ref_name(handover_ref)
+    validate_ref_name(dispatch_ref)
     pr_replay_root = pr_replay_root.resolve()
     status = _git_status(pr_replay_root)
     return {
@@ -286,7 +286,7 @@ def replay_source_identity(
         "prReplayCommit": _git_head(pr_replay_root),
         "prReplayStatusSha256": sha256_text(status),
         "prReplayDirty": bool(status),
-        "handoverRef": handover_ref,
+        "handoverRef": dispatch_ref,
         "workerModel": profile.worker_model,
         "supervisorModel": profile.supervisor_model,
         "workerEffort": profile.worker_effort,
@@ -321,7 +321,7 @@ def validate_replay_profile(
     skill_path: Path,
     references: Path,
     worker_instruction_suffix: Path,
-    handover_ref: str,
+    dispatch_ref: str,
     profile: ReplayProfile,
     worker_container_image: str,
 ) -> dict[str, Any]:
@@ -344,7 +344,7 @@ def validate_replay_profile(
         skill_path=skill_path,
         references=references,
         worker_instruction_suffix=worker_instruction_suffix,
-        handover_ref=handover_ref,
+        dispatch_ref=dispatch_ref,
         profile=profile,
         worker_container_image=worker_container_image,
     )
@@ -373,7 +373,7 @@ def validate_replay_profile(
         raise EvaluationError("Sealed case has no ledger head")
     dispatch_identity = _require_dispatch_export(
         run_directory=metrics_path.parent,
-        handover_ref=handover_ref,
+        dispatch_ref=dispatch_ref,
         expected_head=ledger_head,
     )
     expected.update(
@@ -457,7 +457,7 @@ def _seal_completed_replay(
     source_identity: dict[str, Any],
     skill_path: Path,
     worker_instruction_suffix: Path,
-    handover_ref: str,
+    dispatch_ref: str,
     pr_replay_exit_code: int | None,
     resumed_from_staging: bool,
 ) -> SealedCase:
@@ -496,7 +496,7 @@ def _seal_completed_replay(
         expected_files=worker_skill_files,
     )
     ledger_head = subprocess.run(
-        ["git", "-C", str(workspace), "rev-parse", handover_ref],
+        ["git", "-C", str(workspace), "rev-parse", dispatch_ref],
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -506,7 +506,7 @@ def _seal_completed_replay(
         raise EvaluationError("PR Replay worker did not create the required ledger ref")
     dispatch_identity = _require_dispatch_export(
         run_directory=metrics_path.parent,
-        handover_ref=handover_ref,
+        dispatch_ref=dispatch_ref,
         expected_head=ledger_head.stdout.strip(),
     )
 
@@ -530,7 +530,7 @@ def _seal_completed_replay(
         bundle_directory=profiled_bundle,
         run_directory=metrics_path.parent,
         workspace=workspace,
-        handover_ref=handover_ref,
+        dispatch_ref=dispatch_ref,
         output=output / "case",
         skill_path=skill_path,
     )
@@ -554,7 +554,7 @@ def run_replay_and_export(
     skill_path: Path,
     references: Path,
     worker_instruction_suffix: Path,
-    handover_ref: str,
+    dispatch_ref: str,
     profile: ReplayProfile,
     bun_executable: str | None = None,
     worker_container_image: str = "pr-replay-runtime:latest",
@@ -568,7 +568,7 @@ def run_replay_and_export(
         skill_path=skill_path.resolve(),
         references=references.resolve(),
         worker_instruction_suffix=worker_instruction_suffix.resolve(),
-        handover_ref=handover_ref,
+        dispatch_ref=dispatch_ref,
         profile=profile,
         worker_container_image=worker_container_image,
     )
@@ -590,7 +590,7 @@ def run_replay_and_export(
             source_identity=source_identity,
             skill_path=skill_path,
             worker_instruction_suffix=worker_instruction_suffix,
-            handover_ref=handover_ref,
+            dispatch_ref=dispatch_ref,
             pr_replay_exit_code=None,
             resumed_from_staging=True,
         )
@@ -603,7 +603,7 @@ def run_replay_and_export(
         destination=output / "profiled-bundle",
         skill_path=skill_path.resolve(),
         references=references.resolve(),
-        handover_ref=handover_ref,
+        dispatch_ref=dispatch_ref,
     )
     worker_skill = _create_worker_skill(
         destination=output / "worker-skill",
@@ -677,7 +677,7 @@ def run_replay_and_export(
         process = subprocess.Popen(
             command,
             cwd=pr_replay_root,
-            env={**os.environ, **benchmark_git_environment(handover_ref)},
+            env={**os.environ, **benchmark_git_environment(dispatch_ref)},
             text=True,
             stdout=stdout,
             stderr=stderr,
@@ -705,7 +705,7 @@ def run_replay_and_export(
         source_identity=source_identity,
         skill_path=skill_path,
         worker_instruction_suffix=worker_instruction_suffix,
-        handover_ref=handover_ref,
+        dispatch_ref=dispatch_ref,
         pr_replay_exit_code=return_code,
         resumed_from_staging=False,
     )

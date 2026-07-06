@@ -112,7 +112,7 @@ class CodexClient:
         if effort not in {"low", "medium", "high", "xhigh"}:
             raise EvaluationError(f"Unsupported reasoning effort: {effort}")
         with tempfile.TemporaryDirectory(
-            prefix="handover-eval-inference-"
+            prefix="dispatches-eval-inference-"
         ) as directory:
             root = Path(directory)
             workspace = root / "workspace"
