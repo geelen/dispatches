@@ -1,130 +1,123 @@
 # Dispatches
 
-The diff shows what your agent changed. Nothing records why. Dispatches
-captures an agent's intent while it works — the decisions, rejected
-approaches, and mid-task discoveries that never survive into the diff and
-cannot be honestly reconstructed after the fact — as plain Git history, right
-next to the code.
+You receive a pull request. The diff shows what changed, and a well-written
+description should tell you why. But when the author is a coding agent, the
+description gets written at the end — after hours of work in which the
+context that shaped each change has been compacted away — so what you get is
+usually a competent restatement of the diff. The things a reviewer actually
+needs are exactly the things that go missing: what was surprising, what was
+tried and abandoned, which requirements only emerged mid-task. Dispatches
+captures those the moment they happen, as plain Git history travelling with
+the code.
 
-## From prompt to dispatches
+## How it works
 
-You write a prompt:
+You prompt an agent:
 
+```text
 > Add discount codes to checkout. Order totals must never go negative.
+```
 
-The agent reads the code, weighs where the rule belongs, tries the obvious
-fix, and finds an edge case. The visible result is a diff:
+Partway through, it hits something the prompt never anticipated — the kind of
+thing a human author would flag for a reviewer. It files a dispatch: an
+ordinary Git commit that carries no files, whose message is the finding.
 
-```diff
---- a/src/checkout.ts
-+++ b/src/checkout.ts
-@@ -81,7 +81,7 @@ export function priceOrder(order: Order): Quote {
+```text
+$ git cat-file -p 41d2aa7
+tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+parent 8c90211de5b1f0c2ae7be...
+author agent <agent@example.com> 1751784000 +1000
+committer agent <agent@example.com> 1751784000 +1000
+
+discovery: stacked discount codes drive totals negative
+
+Two 60% codes applied in sequence take the subtotal below zero before
+shipping is added — "never negative" needs a floor inside priceOrder,
+not the UI, or every other client stays exposed. Regression test added.
+```
+
+The `tree` is the well-known empty tree — every dispatch carries no files.
+The `parent` is the dispatch before it, so a session's dispatches form a
+thread. When the work lands, the code commit names the dispatch it was built
+under:
+
+```text
+$ git show 9f31c2e
+commit 9f31c2e4c1a86e02d97f4...
+Author: agent <agent@example.com>
+
+    Add discount codes to checkout
+
+    Dispatch-Head: 41d2aa79cf03bd118a2c6...
+
+diff --git a/src/checkout.ts b/src/checkout.ts
+@@ export function priceOrder(order: Order): Quote {
 -  const total = subtotal - discount + shipping;
 +  const total = Math.max(subtotal - discount, 0) + shipping;
+
+diff --git a/tests/checkout.test.ts b/tests/checkout.test.ts
+@@
++test("stacked 60% codes clamp the total at zero", () => {
++  const quote = priceOrder(orderWith(["SAVE60", "SAVE60"]));
++  expect(quote.total).toBe(SHIPPING_FLAT);
++});
 ```
 
-But while it worked, the agent also filed dispatches — one per conclusion, at
-the moment each was reached:
+One trailer, one SHA. The reviewer gets the diff and the reasoning that
+produced it, cross-referenced and independently checkable.
 
-```text
-decision: clamp discounted totals in the service, not the controller
+## How it's generated
 
-The controller sees only the request payload; priceOrder has the full
-order context needed to enforce the floor.
+The capture is done by the agent itself, under a small always-on skill
+([SKILL.md](SKILL.md)). It instructs the agent to file a dispatch whenever it
+reaches a conclusion a reviewer would care about — a decision between
+approaches, a rejected path, a discovery, a failure, a risk — at the moment
+it happens, citing evidence it has actually observed. Nothing is generated
+after the fact: once a session ends and its context is gone, intent can't be
+recovered, only invented.
 
-Dispatch-Unit: checkout-discounts
-Dispatch-Code: src/checkout.ts:84
-```
-
-```text
-rejected: clamping the displayed total in the UI
-
-Hides the invariant instead of enforcing it; any second client would
-reintroduce negative totals.
-
-Dispatch-Unit: checkout-discounts
-```
-
-```text
-discovery: stacked codes drove the total negative
-
-Two 60% codes applied in sequence produced -20 before the clamp. Added a
-regression test.
-
-Dispatch-Unit: checkout-discounts
-Dispatch-Evidence: tests/checkout.test.ts -> "stacked codes clamp at zero" passes
-Dispatch-Code: src/discounts.ts:31
-```
-
-The code commit carries trailers pinning the exact dispatch history it was
-built from:
-
-```text
-Add discount codes to checkout
-
-Dispatch-Ref: refs/dispatches/v1/session/checkout-discounts
-Dispatch-Head: 41d2aa7…
-Dispatch-Unit: checkout-discounts
-```
-
-A reviewer — human or agent — reads the diff and the dispatches together: the
-what and the why, cross-referenced and independently checkable.
-
-## The argument
-
-Intent is only available while the agent works. By the time a session ends,
-the constraint that forced a design, the approach that failed, and the
-requirement discovered halfway through have been compacted away or scrolled
-off. A PR description written at the end is a plausible reconstruction, not a
-record. So Dispatches makes capture part of the work itself: a small always-on
-skill has the agent file each conclusion when it reaches it, backed by
-evidence it has actually observed.
-
-Whether an always-on instruction can produce a faithful, reviewable record —
-rather than ceremony — is the contested claim at the center of this project.
-The evaluation loop in this repository exists to test it, and PRs that
-sharpen, extend, or refute it are welcome.
+Whether an instruction that small can reliably produce a record worth
+reviewing is the open question of this project, and PRs that sharpen or
+challenge it are welcome.
 
 ## How it's stored
 
-A dispatch is an ordinary Git commit with the empty tree, chained under a
-custom ref. No runtime, package, service, database, or notes files in the
-code tree:
+Dispatches are addressed by SHA everywhere. They point at each other through
+normal parent links, and code commits point into the graph with a single
+trailer:
 
 ```text
-refs/dispatches/v1/session/feature
-                    |
-                    v
-dispatch C <- dispatch B <- dispatch A
-
-code commit
-  Dispatch-Ref: refs/dispatches/v1/session/feature
-  Dispatch-Head: <dispatch-C-sha>
-  Dispatch-Unit: checkout-discounts
+dispatches:   d1 <- d2 <- d3 <- d4     empty-tree commits
+                    ^           ^
+                    |           |
+code:               c1 <------- c2     Dispatch-Head trailers
 ```
 
-- The dispatch commit SHA is its ID; the body and native Git trailers carry
-  the conclusion, evidence, and code references.
-- The ledger is append-only. Writers append with exact
-  `--force-with-lease` values, so concurrent sessions get optimistic
-  concurrency and must acknowledge each other's dispatches
-  (`Dispatch-Reviewed`, `Dispatch-Resolves`) rather than silently retry.
-- Nothing lands in the working tree; the ledger is fetched only when a
-  reviewer or later agent asks for it.
+- The dispatches that explain a commit are the ones reachable from its
+  `Dispatch-Head` but not from its parent's: the story of `c2` is
+  `git rev-list d4 --not d2`, which yields `d3` and `d4`. Tooling stops
+  traversing where the parent commit's head begins.
+- There is no shared log and nothing to contend for. Separate sessions write
+  separate threads; like all Git history, the graph is append-only because
+  every node is content-addressed.
+- Because it is a graph, history rewrites are first-class: squash a day's
+  work into three logical commits, give each a fresh dispatch explaining the
+  grouping with the original thread as its parent, and the original intent
+  stays reachable — and auditable — behind the rewrite.
+- Refs appear only as anchors. Git reachability follows parent links, not
+  trailer text, so a thread needs some ref pointing at its tip to survive
+  `git gc` and to be pushed at all. Anchors live under `refs/dispatches/`,
+  their names mean nothing, and any anchor covered by a newer tip can be
+  deleted.
 
-Every operation is two or three lines of plain Git plumbing. The complete
-convention — synchronization, appending, commit linkage, verification, and
-GitHub constraints — is in [references/protocol.md](references/protocol.md).
+The complete convention — filing, linking, anchoring, rewriting, verifying —
+is in [references/protocol.md](references/protocol.md).
 
 ## In this repository
 
-- [SKILL.md](SKILL.md) — the always-on agent instruction (112 words,
-  938 bytes) that produces the behavior above.
+- [SKILL.md](SKILL.md) — the always-on agent instruction.
 - [references/protocol.md](references/protocol.md) — the Git convention.
-- [references/reviewer.md](references/reviewer.md) — independent, antagonistic
-  review of a session's code and dispatches.
-- [references/evaluation.md](references/evaluation.md) — forward tests.
-
-In fresh Go, JavaScript, and Rust trials, the skill triggered without prompt
-support, captured pre-seeded and concurrent requirements, linked and published
-both histories, and averaged 11/14 under independent antagonistic review.
+- [references/reviewer.md](references/reviewer.md) — how an independent
+  reviewer consumes dispatches.
+- [references/evaluation.md](references/evaluation.md) — forward tests of an
+  earlier revision of the protocol.

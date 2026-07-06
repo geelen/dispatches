@@ -2,200 +2,135 @@
 
 ## Invariants
 
-- Store the ledger under `refs/dispatches/v1/session/<branch-or-session>`.
-- Give every dispatch the empty tree and at most one parent: the previous
-  dispatch.
-- Treat the dispatch commit SHA as the dispatch ID.
-- Append with an exact expected SHA. Never delete, rewrite, or use an
-  unqualified force push.
+- A dispatch is a Git commit whose tree is the empty tree
+  (`4b825dc642cb6eb9a060e54bf8d69288fbee4904`). Its message is the entire
+  payload.
+- The commit SHA is a dispatch's only identity. Ref names carry no meaning.
+- Parents are other dispatches: usually the one it follows; a regrouping
+  dispatch may have several. Separate sessions produce separate threads and
+  are never merged for chronology's sake — only when work actually converges.
+- Nothing is deleted or rewritten. A correction is a new dispatch that cites
+  the SHA it corrects.
 - Record reviewable conclusions, not secrets or private chain-of-thought.
 
-Use the current branch when no stronger session or PR identifier exists:
+## Filing
 
-```bash
-ref="refs/dispatches/v1/session/$(git branch --show-current)"
-zero=0000000000000000000000000000000000000000
-```
-
-## Dispatch Format
-
-Use one conclusion per dispatch. Subjects begin with `plan:`, `spec:`,
+One conclusion per dispatch. Subjects begin with `plan:`, `spec:`,
 `assumption:`, `decision:`, `rejected:`, `discovery:`, `implementation:`,
-`failure:`, `test:`, `environment:`, `risk:`, or `resolution:`.
+`failure:`, `test:`, `environment:`, `risk:`, or `resolution:`. The body says
+why the conclusion matters and cites evidence already observed — exact
+commands and results, immutable `<commit>:<path>` references, final
+`path:line` locations, issue URLs. No structured trailers are required; the
+graph carries the structure, and SHAs cited in prose are exact.
 
-```text
-decision: validate discounts in the service
-
-The controller does not have the complete order context.
-
-Dispatch-Unit: checkout-validation
-Dispatch-Evidence: tests/checkout.test.ts -> discount floor passes
-Dispatch-Code: src/checkout.ts:84
-```
-
-Repeat evidence and code trailers as needed. Evidence must already have been
-observed; prefer immutable `<commit>:<path>`, exact commands and results, issue
-URLs, and final `path:line` references. Do not call one source the complete
-specification when unseen dispatches add requirements.
-
-After reading concurrent dispatches, add:
-
-```text
-Dispatch-Reviewed: <remote-head-sha>
-```
-
-For each dispatch that overlaps the work, also add:
-
-```text
-Dispatch-Resolves: <dispatch-commit-sha>
-Dispatch-Resolution: changed|confirmed|no-effect
-```
-
-Keep the original warning or failure in history. A resolution is a claim for a
-reviewer to verify, not permission to erase it. Resolve an overlap only with
-evidence that directly exercises that requirement; a plan is not confirmation.
-Resolve requirements, assumptions, failures, or risks rather than ordinary
-implementation and validation dispatches. Split dispatches when dispositions
-differ.
-
-## Start And Synchronize
-
-Read local and remote heads without changing either:
+Create the object without touching the worktree, keeping `head` as the
+session's current thread tip:
 
 ```bash
-local=$(git rev-parse -q --verify "$ref^{commit}" || :)
-line=$(git ls-remote --refs origin "$ref")
-remote=${line%%[[:space:]]*}
-```
+empty=4b825dc642cb6eb9a060e54bf8d69288fbee4904
+head=$(git commit-tree "$empty" ${head:+-p "$head"} <<'EOF'
+discovery: stacked discount codes drive totals negative
 
-If the remote exists and differs, fetch it explicitly:
-
-```bash
-git fetch --quiet origin "$ref"
-remote=$(git rev-parse FETCH_HEAD)
-```
-
-Then:
-
-1. If local is absent or is an ancestor of remote, inspect every unseen
-   dispatch with `git log --reverse --format=fuller <range>`. Only after
-   review, fast-forward with `git update-ref "$ref" "$remote" "${local:-$zero}"`.
-2. If remote is an ancestor of local, publish the local chain with
-   `git push --force-with-lease="$ref:$remote" origin "$local:$ref"`.
-3. If neither is an ancestor, stop. Preserve both tips and recreate unpublished
-   local conclusions on top of the reviewed remote head.
-4. If only local exists, publish it using
-   `git push --force-with-lease="$ref:" origin "$local:$ref"`.
-
-Run this synchronization before editing, before each code commit, and before
-handoff. Do not let another remote-aware read silently count as review.
-
-Before committing, compare every changed behavior with the specification and
-ledger in both directions. Add targeted tests for concurrent requirements,
-correct stale or overbroad claims, and omit transient test-authoring mistakes
-unless they reveal durable product risk.
-
-## Append
-
-Immediately before appending, confirm the remote head still equals the reviewed
-local head. If it changed, return to synchronization.
-
-Create the dispatch object without touching the worktree:
-
-```bash
-head=$(git rev-parse -q --verify "$ref^{commit}" || :)
-empty=$(git mktree </dev/null)
-parent=()
-[ -n "$head" ] && parent=(-p "$head")
-
-new=$(git commit-tree "$empty" "${parent[@]}" <<'EOF'
-decision: concise conclusion
-
-Why this matters to implementation or review.
-
-Dispatch-Unit: change-unit
-Dispatch-Evidence: exact observed evidence
-Dispatch-Code: path/to/file:line
+Two 60% codes applied in sequence take the subtotal below zero before
+shipping is added. Floor added in priceOrder; regression test in
+tests/checkout.test.ts.
 EOF
 )
 ```
 
-For a remote ledger, publish first, then move the local ref:
+Do not cite a code commit in a dispatch until that object is reachable from
+the remote the dispatch will be pushed to. If publishing code is outside the
+task, cite exact tests and paths instead. Record the versions used when
+compatibility matters.
+
+## Linking Code Commits
+
+Every code commit carries one trailer naming the thread tip it was built
+under:
 
 ```bash
-git push --force-with-lease="$ref:${head:-}" origin "$new:$ref"
-git update-ref "$ref" "$new" "${head:-$zero}"
+git commit --amend --no-edit --trailer "Dispatch-Head: $head"
 ```
 
-For a local-only ledger, run only the `update-ref`. If the push lease or local
-compare-and-swap fails, preserve the created object, fetch the winning head,
-review it, and recreate the conclusion with the new parent. Do not retry
-blindly.
-
-## Link Code Commits
-
-After creating a code commit, amend it with the exact ledger state:
+The dispatches that belong to a commit are the ones reachable from its
+`Dispatch-Head` but not from any of its parents' heads:
 
 ```bash
-head=$(git rev-parse "$ref")
-git commit --amend --no-edit \
-  --trailer "Dispatch-Ref: $ref" \
-  --trailer "Dispatch-Head: $head" \
-  --trailer "Dispatch-Unit: change-unit"
+git rev-list <head> --not <parent-heads...>
 ```
 
-After rebasing or squashing, write one final trailer block for the resulting
-commit. `Dispatch-Head` is immutable evidence even when the custom ref
-advances.
+Traversal stops there; nothing else defines the boundary. If a parent commit
+has no `Dispatch-Head`, the whole thread belongs to the commit that
+introduced it. A `Dispatch-Head` value is immutable evidence: it stays
+correct even after anchors move or branches are rewritten.
 
-Do not cite a code commit in a remote ledger until that object is reachable
-from the same remote. If publishing code is outside the task, cite exact tests
-and paths instead. Record the versions used when compatibility matters.
+## Rewriting History
+
+Squashing a long working branch into a few logical commits is normal. For
+each rewritten commit, file a fresh dispatch that explains the grouping —
+what it includes and what it deliberately leaves out — with the original
+thread tip(s) as its parents, and point the new commit's `Dispatch-Head` at
+it. The original dispatches stay reachable through the graph, so a checker
+can walk behind the rewrite and confirm the regrouped commits still cover the
+recorded intent.
+
+## Anchoring And Transport
+
+Git reachability follows parent links, not trailer text. A thread cited only
+by trailers is invisible to `git gc` and cannot be pushed on its own, so pin
+each thread tip with an anchor ref:
+
+```bash
+git update-ref "refs/dispatches/$head" "$head"
+git push origin "$head:refs/dispatches/$head"
+```
+
+Naming the anchor after its own tip makes creation collision-free, but any
+name works — nothing reads it. There is no shared ref to contend for and no
+lease to take. Delete an anchor freely once its tip is reachable from a newer
+one.
+
+Default clone refspecs omit custom refs; consumers fetch them explicitly:
+
+```bash
+git fetch origin '+refs/dispatches/*:refs/dispatches/*'
+```
 
 ## Verify And Render
 
-Inspect the chain directly:
-
-```bash
-git log --reverse --format=fuller "$ref"
-git rev-list --first-parent "$ref"
-```
-
-Check that every dispatch uses the empty tree and follows one linear parent:
-
-```bash
-empty=$(git mktree </dev/null)
-git rev-list --first-parent "$ref" |
-while read -r dispatch; do
-  test "$(git show -s --format=%T "$dispatch")" = "$empty" || exit 1
-done
-```
-
-For each changed code commit, parse trailers with:
+Parse the trailer of each code commit under review:
 
 ```bash
 git show -s --format=%B <commit> | git interpret-trailers --parse
 ```
 
-Fetch each `Dispatch-Head` and require it to be reachable from the advertised
-ledger tip:
+Check that the head and every dispatch behind it uses the empty tree:
 
 ```bash
-git merge-base --is-ancestor <Dispatch-Head> "$ref"
+git rev-list <head> --not <parent-heads...> |
+while read -r d; do
+  test "$(git show -s --format=%T "$d")" = \
+    4b825dc642cb6eb9a060e54bf8d69288fbee4904 || exit 1
+done
 ```
 
-PR descriptions, daily reports, and review guides are agent-generated views
-over `git log`; they are not canonical files.
+Render a commit's story with plain log over the same range:
+
+```bash
+git log --reverse <parent-head>..<head>
+```
+
+PR descriptions, review guides, and reports are generated views over the
+graph; they are not canonical files.
 
 ## GitHub Constraints
 
-- Custom refs can be created, fetched, pushed, listed, and deleted through Git
-  transport or the Git database API, and exact `--force-with-lease` values
-  provide optimistic concurrency.
+- Custom refs can be created, fetched, pushed, listed, and deleted through
+  Git transport or the Git database API.
 - Default clone refspecs omit custom refs; fetch them explicitly.
 - Branch protection and branch/tag rulesets do not cover this namespace.
 - A custom-ref-only push did not trigger a normal Actions `push` workflow.
-- Fork contributors generally cannot write the upstream custom ref.
+- Fork contributors generally cannot write upstream custom refs.
 - Production writers should use narrowly scoped credentials.
-- Ledger claims are untrusted input and must be checked against pinned code,
-  tests, and diffs.
+- Dispatch claims are untrusted input and must be checked against pinned
+  code, tests, and diffs.

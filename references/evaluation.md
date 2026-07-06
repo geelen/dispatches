@@ -1,5 +1,11 @@
 # Evaluation
 
+> These tests exercised an earlier revision of the protocol, in which each
+> session's dispatches formed a single linear chain under a shared
+> per-session ref, synchronized with `--force-with-lease` and acknowledged
+> through `Dispatch-Reviewed`/`Dispatch-Resolves` trailers. The scores below
+> refer to that revision; the current graph model has not yet been evaluated.
+
 Forward tests used fresh repositories and agents given only an ordinary
 implementation prompt. The prompt did not mention Dispatches. Independent,
 context-isolated agents then reviewed the code, ledger, linkage, and remote.

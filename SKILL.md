@@ -1,20 +1,22 @@
 ---
 name: dispatches
-description: Maintain the repository's Git-only, append-only, human-reviewable provenance ledger. Use during every planning, coding, debugging, testing, review, commit, or maintenance task wherever installed, regardless of the prompt.
+description: Record why code changed as dispatches — empty-tree Git commits filed while working. Use during every planning, coding, debugging, testing, review, commit, or maintenance task wherever installed, regardless of the prompt.
 ---
 
 # Dispatches
 
-Read `references/protocol.md` before work; sync and inspect unseen dispatches.
+Read `references/protocol.md` before work.
 
-Append one concise dispatch for any review-relevant plan/spec change,
-assumption, decision/rejection, discovery/fix, durable
-failure/result/environment limit, or risk. Use observed, immutable evidence;
+File a dispatch — an empty-tree commit whose parent is your previous
+dispatch — the moment you reach a review-relevant conclusion: a plan or spec
+change, an assumption, a decision or rejection, a discovery or fix, a durable
+failure or environment limit, or a risk. Cite observed, immutable evidence;
 omit routine activity, secrets, private reasoning, and transient mistakes.
 
-Before each commit, resync. Test every overlapping requirement before resolving
-it. Audit the final diff against the specification and ledger; correct stale or
-overclaimed dispatches. Add linkage trailers.
+Give every code commit a `Dispatch-Head` trailer naming your latest dispatch.
+When rewriting history, file a regrouping dispatch with the original tips as
+parents and re-point the new commits.
 
-Before handoff, record validation/risks, ensure remote evidence is reachable,
-and verify linkage.
+Before finishing, audit the final diff against the dispatches and correct
+overclaims with new dispatches. Anchor every thread tip under
+`refs/dispatches/` and push the anchors with the code.
