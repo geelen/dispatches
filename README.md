@@ -131,6 +131,28 @@ code:               c1 <------- c2     Dispatch-Head trailers
 The complete convention — session refs, filing, linking, rewriting,
 verifying — is in [references/protocol.md](references/protocol.md).
 
+## Similar projects
+
+- [Git notes](https://git-scm.com/docs/git-notes) attaches metadata to existing
+  objects through separate mutable refs, whereas Dispatches gives each finding
+  its own immutable identity and causal parentage.
+- [git-meta](https://git-meta.com/) is a convergent mutable metadata database
+  under `refs/meta/*`, whereas Dispatches is an append-only causal graph whose
+  record identities survive code-history rewrites.
+- [Mainline](https://mainline.sh/) records and merges task-level agent intent
+  through a dedicated CLI and Git notes, whereas Dispatches is a minimal
+  convention for granular findings cited directly by code commits.
+- [Entire](https://github.com/entireio/cli) captures complete agent sessions and
+  code snapshots for restoration and replay, whereas Dispatches records only
+  durable conclusions that later reviewers or agents should discover.
+- [git-memento](https://github.com/mandel-macaque/memento) stores cleaned agent
+  transcripts as Git notes attached to code commits, whereas Dispatches stores
+  selected findings as independent objects that can exist without a code commit.
+- [Radicle Collaborative Objects](https://radicle.xyz/guides/protocol) provide
+  general signed social artifacts within Radicle's peer-to-peer collaboration
+  protocol, whereas Dispatches narrowly preserves agent findings in ordinary
+  Git repositories.
+
 ## In this repository
 
 - [SKILL.md](SKILL.md) — the always-on agent instruction.
