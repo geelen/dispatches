@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generatorPrompt", "skill", "changeSummary"],
+  "properties": {
+    "generatorPrompt": {"type": "string", "minLength": 100, "maxLength": 12000},
+    "skill": {"type": "string", "minLength": 100, "maxLength": 6000},
+    "changeSummary": {"type": "string", "minLength": 1, "maxLength": 1000}
+  }
+}
