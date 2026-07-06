@@ -1,6 +1,6 @@
 interface:
-  display_name: "Handover Ledger"
-  short_description: "Capture reviewable provenance while agents work"
-  default_prompt: "Use $handover-ledger while completing this repository task."
+  display_name: "Dispatches"
+  short_description: "Capture agent intent as reviewable Git history while it works"
+  default_prompt: "Use $dispatches while completing this repository task."
 policy:
   allow_implicit_invocation: true

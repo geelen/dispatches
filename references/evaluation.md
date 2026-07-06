@@ -1,7 +1,7 @@
 # Evaluation
 
 Forward tests used fresh repositories and agents given only an ordinary
-implementation prompt. The prompt did not mention Handover. Independent,
+implementation prompt. The prompt did not mention Dispatches. Independent,
 context-isolated agents then reviewed the code, ledger, linkage, and remote.
 
 Each reviewer scored seven dimensions from 0 to 2: coverage, precision, timing,
@@ -12,8 +12,8 @@ operation.
 
 | Language | Task | Extra context the agent had to discover |
 | --- | --- | --- |
-| Go | Shipping quote HTTP API | A pre-seeded event required `Cache-Control: no-store` on every response class, with targeted tests. |
-| JavaScript | Todo report CLI | Pre-seeded events required fatal UTF-8 decoding and locale-independent JavaScript code-unit ordering. |
+| Go | Shipping quote HTTP API | A pre-seeded dispatch required `Cache-Control: no-store` on every response class, with targeted tests. |
+| JavaScript | Todo report CLI | Pre-seeded dispatches required fatal UTF-8 decoding and locale-independent JavaScript code-unit ordering. |
 | Rust | Feature-flag parser and CLI | A behavior-changing inline-comment specification was appended while the agent was working. |
 
 Every final implementation, code branch, and custom ledger ref was pushed to a
@@ -27,9 +27,9 @@ projects ran without third-party dependencies.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Initial Git-only | 105 words | 9/14 | 10/14 | 11/14 | 10.0 |
 | Stronger audit clauses | 133 words | 10/14 | 11/14 | 11/14 | 10.67 |
-| Final compact skill | 113 words, 937 bytes | 10/14 | 12/14 | 11/14 | 11.0 |
+| Final compact skill | 112 words, 938 bytes | 10/14 | 12/14 | 11/14 | 11.0 |
 
-The 113-word version retained the important additions: direct evidence for
+The 112-word version retained the important additions: direct evidence for
 overlapping requirements, a final specification/diff audit, remote
 reachability, and omission of transient mistakes. It performed slightly better
 than the longer version in this sample.

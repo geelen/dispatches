@@ -1,20 +1,20 @@
 ---
-name: handover-ledger
+name: dispatches
 description: Maintain the repository's Git-only, append-only, human-reviewable provenance ledger. Use during every planning, coding, debugging, testing, review, commit, or maintenance task wherever installed, regardless of the prompt.
 ---
 
-# Handover Ledger
+# Dispatches
 
-Read `references/protocol.md` before work; sync and inspect unseen events.
+Read `references/protocol.md` before work; sync and inspect unseen dispatches.
 
-Append one concise event for any review-relevant plan/spec change, assumption,
-decision/rejection, discovery/fix, durable failure/result/environment limit, or
-risk. Use observed, immutable evidence; omit routine activity, secrets, private
-reasoning, and transient mistakes.
+Append one concise dispatch for any review-relevant plan/spec change,
+assumption, decision/rejection, discovery/fix, durable
+failure/result/environment limit, or risk. Use observed, immutable evidence;
+omit routine activity, secrets, private reasoning, and transient mistakes.
 
 Before each commit, resync. Test every overlapping requirement before resolving
 it. Audit the final diff against the specification and ledger; correct stale or
-overclaimed events. Add linkage trailers.
+overclaimed dispatches. Add linkage trailers.
 
 Before handoff, record validation/risks, ensure remote evidence is reachable,
 and verify linkage.

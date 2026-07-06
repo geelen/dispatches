@@ -1,91 +1,130 @@
-# Handover
+# Dispatches
 
-Handover preserves review-relevant context developed by coding agents without
-putting agent notes in the code tree or requiring a runtime, package, service,
-or database.
+The diff shows what your agent changed. Nothing records why. Dispatches
+captures an agent's intent while it works — the decisions, rejected
+approaches, and mid-task discoveries that never survive into the diff and
+cannot be honestly reconstructed after the fact — as plain Git history, right
+next to the code.
 
-Agents append human-reviewable events to a parallel Git history under a custom
-ref. Code commits point to the ledger state they were built from:
+## From prompt to dispatches
+
+You write a prompt:
+
+> Add discount codes to checkout. Order totals must never go negative.
+
+The agent reads the code, weighs where the rule belongs, tries the obvious
+fix, and finds an edge case. The visible result is a diff:
+
+```diff
+--- a/src/checkout.ts
++++ b/src/checkout.ts
+@@ -81,7 +81,7 @@ export function priceOrder(order: Order): Quote {
+-  const total = subtotal - discount + shipping;
++  const total = Math.max(subtotal - discount, 0) + shipping;
+```
+
+But while it worked, the agent also filed dispatches — one per conclusion, at
+the moment each was reached:
+
+```text
+decision: clamp discounted totals in the service, not the controller
+
+The controller sees only the request payload; priceOrder has the full
+order context needed to enforce the floor.
+
+Dispatch-Unit: checkout-discounts
+Dispatch-Code: src/checkout.ts:84
+```
+
+```text
+rejected: clamping the displayed total in the UI
+
+Hides the invariant instead of enforcing it; any second client would
+reintroduce negative totals.
+
+Dispatch-Unit: checkout-discounts
+```
+
+```text
+discovery: stacked codes drove the total negative
+
+Two 60% codes applied in sequence produced -20 before the clamp. Added a
+regression test.
+
+Dispatch-Unit: checkout-discounts
+Dispatch-Evidence: tests/checkout.test.ts -> "stacked codes clamp at zero" passes
+Dispatch-Code: src/discounts.ts:31
+```
+
+The code commit carries trailers pinning the exact dispatch history it was
+built from:
+
+```text
+Add discount codes to checkout
+
+Dispatch-Ref: refs/dispatches/v1/session/checkout-discounts
+Dispatch-Head: 41d2aa7…
+Dispatch-Unit: checkout-discounts
+```
+
+A reviewer — human or agent — reads the diff and the dispatches together: the
+what and the why, cross-referenced and independently checkable.
+
+## The argument
+
+Intent is only available while the agent works. By the time a session ends,
+the constraint that forced a design, the approach that failed, and the
+requirement discovered halfway through have been compacted away or scrolled
+off. A PR description written at the end is a plausible reconstruction, not a
+record. So Dispatches makes capture part of the work itself: a small always-on
+skill has the agent file each conclusion when it reaches it, backed by
+evidence it has actually observed.
+
+Whether an always-on instruction can produce a faithful, reviewable record —
+rather than ceremony — is the contested claim at the center of this project.
+The evaluation loop in this repository exists to test it, and PRs that
+sharpen, extend, or refute it are welcome.
+
+## How it's stored
+
+A dispatch is an ordinary Git commit with the empty tree, chained under a
+custom ref. No runtime, package, service, database, or notes files in the
+code tree:
 
 ```text
 refs/dispatches/v1/session/feature
                     |
                     v
-event C <- event B <- event A
+dispatch C <- dispatch B <- dispatch A
 
 code commit
-  Handover-Ref: refs/dispatches/v1/session/feature
-  Handover-Head: <event-C-sha>
-  Handover-Unit: checkout-validation
+  Dispatch-Ref: refs/dispatches/v1/session/feature
+  Dispatch-Head: <dispatch-C-sha>
+  Dispatch-Unit: checkout-discounts
 ```
 
-An event is a normal Git commit with:
+- The dispatch commit SHA is its ID; the body and native Git trailers carry
+  the conclusion, evidence, and code references.
+- The ledger is append-only. Writers append with exact
+  `--force-with-lease` values, so concurrent sessions get optimistic
+  concurrency and must acknowledge each other's dispatches
+  (`Dispatch-Reviewed`, `Dispatch-Resolves`) rather than silently retry.
+- Nothing lands in the working tree; the ledger is fetched only when a
+  reviewer or later agent asks for it.
 
-- the empty tree
-- the previous event as its parent
-- a concise subject and body
-- native Git trailers for change unit, evidence, code references, reviewed
-  concurrent heads, and resolutions
+Every operation is two or three lines of plain Git plumbing. The complete
+convention — synchronization, appending, commit linkage, verification, and
+GitHub constraints — is in [references/protocol.md](references/protocol.md).
 
-The event commit SHA is its ID. No JSON, UUID generator, Python script, or
-checked-out ledger file is needed.
+## In this repository
 
-## Why
+- [SKILL.md](SKILL.md) — the always-on agent instruction (112 words,
+  938 bytes) that produces the behavior above.
+- [references/protocol.md](references/protocol.md) — the Git convention.
+- [references/reviewer.md](references/reviewer.md) — independent, antagonistic
+  review of a session's code and dispatches.
+- [references/evaluation.md](references/evaluation.md) — forward tests.
 
-Diffs preserve implementation but not the decisions, rejected approaches,
-changed specifications, failures, and evidence that shaped it. Transcripts
-contain that information mixed with large amounts of transient activity.
-
-Handover provides a lower-level, append-only source from which an agent can
-produce a PR description, daily dispatch, review guide, or later repository
-instruction improvement. The ledger is read only when needed; it is not placed
-in every future agent's working tree.
-
-## Direct Git
-
-The complete workflow is in [references/protocol.md](references/protocol.md).
-Its storage operations are ordinary Git plumbing:
-
-```bash
-empty=$(git mktree </dev/null)
-new=$(git commit-tree "$empty" -p "$old" <<'EOF'
-decision: validate discounts in the service
-
-The controller does not have the complete order context.
-
-Handover-Unit: checkout-validation
-Handover-Evidence: tests/checkout.test.ts -> discount floor passes
-Handover-Code: src/checkout.ts:84
-EOF
-)
-
-git push --force-with-lease="$ref:$old" origin "$new:$ref"
-git update-ref "$ref" "$new" "$old"
-```
-
-The initial event omits `-p`; ref creation uses an empty expected lease.
-Concurrent writers re-fetch and review unseen events after a stale lease
-instead of silently retrying.
-
-## Repository
-
-- [SKILL.md](SKILL.md) is the always-on agent instruction.
-- [references/protocol.md](references/protocol.md) defines the Git convention.
-- [references/reviewer.md](references/reviewer.md) describes independent review.
-- [references/evaluation.md](references/evaluation.md) records forward tests.
-
-The final skill is 113 words and 937 bytes. In fresh Go, JavaScript, and Rust
-trials it triggered without prompt support, captured pre-seeded and concurrent
-requirements, linked and published both histories, and averaged 11/14 under
-independent antagonistic review. That slightly exceeded a 133-word version.
-
-## GitHub Findings
-
-Custom refs can be created, fetched, pushed, listed, and deleted through Git
-transport or the Git database API. Exact `--force-with-lease` values provide
-optimistic concurrency.
-
-They are not fetched by normal clones, do not appear in the branches API,
-cannot be protected by branch/tag rulesets, and did not trigger an ordinary
-Actions `push` workflow in testing. Consumers must fetch them explicitly, and
-production writers should use narrowly scoped credentials.
+In fresh Go, JavaScript, and Rust trials, the skill triggered without prompt
+support, captured pre-seeded and concurrent requirements, linked and published
+both histories, and averaged 11/14 under independent antagonistic review.
