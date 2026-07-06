@@ -14,14 +14,16 @@ gives your agent a way to **capture those the moment they happen** and records t
 You prompt an agent:
 
 ```text
-> Add discount codes to checkout. Order totals must never go negative.
+──────────────────────────────────────────────────────────────────────────
+ > Add discount codes to checkout. Order totals must never go negative.
+──────────────────────────────────────────────────────────────────────────
 ```
 
 Partway through, it hits something the prompt never anticipated — the kind of
 thing a human author would flag for a reviewer. It files a dispatch: an
 ordinary Git commit that carries no files, whose message is the finding.
 
-```shell
+```text
 $ git cat-file -p 41d2aa7
 tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
 parent 8c90211de5b1f0c2ae7be...
@@ -67,8 +69,9 @@ produced it, cross-referenced and independently checkable.
 
 ## How it's generated
 
-The capture is done by the agent itself, under a small always-on skill
-([SKILL.md](SKILL.md)). It instructs the agent to file a dispatch whenever it
+The capture is done by the agent itself, under a small always-on skill —
+currently ~292 tokens ([SKILL.md](SKILL.md)). It instructs the agent to file
+a dispatch whenever it
 reaches a conclusion a reviewer would care about — a decision between
 approaches, a rejected path, a discovery, a failure, a risk — at the moment
 it happens, citing evidence it has actually observed. Nothing is generated
@@ -78,6 +81,17 @@ recovered, only invented.
 Whether an instruction that small can reliably produce a record worth
 reviewing is the open question of this project, and PRs that sharpen or
 challenge it are welcome.
+
+## What it's for
+
+Dispatches is not a channel for agents to share context — there is already
+plenty of tooling for feeding one session into the next. It preserves what
+would otherwise be lost, so that specialized agents arriving later can
+discover it. Pull request review is the obvious consumer. A subtler one is
+the merge conflict: the other branch spent all day deleting every instance of
+the thing you just added three more of. Their dispatches tell you what they
+were thinking — even when the collision is semantic and Git reports no
+conflict at all.
 
 ## How it's stored
 
@@ -103,14 +117,19 @@ code:               c1 <------- c2     Dispatch-Head trailers
   work into three logical commits, give each a fresh dispatch explaining the
   grouping with the original thread as its parent, and the original intent
   stays reachable — and auditable — behind the rewrite.
-- Refs appear only as anchors. Git reachability follows parent links, not
-  trailer text, so a thread needs some ref pointing at its tip to survive
-  `git gc` and to be pushed at all. Anchors live under `refs/dispatches/`,
-  their names mean nothing, and any anchor covered by a newer tip can be
-  deleted.
+- Refs appear only as cursors. Git reachability follows parent links, not
+  trailer text, so each session keeps one floating ref —
+  `refs/dispatches/sessions/<session-id>` — pointing at its latest dispatch.
+  That single ref keeps the thread alive across `git gc`, makes it pushable,
+  supplies the parent of the next dispatch so the agent never has to hold a
+  SHA in its context, and leaves a findable tip even when a session's
+  investigation never produced a commit. Where a platform makes sessions
+  shareable, the session ID links the thread back to the full transcript.
+  Never `refs/heads/` or `refs/tags/` — too much existing tooling assumes
+  those hold code.
 
-The complete convention — filing, linking, anchoring, rewriting, verifying —
-is in [references/protocol.md](references/protocol.md).
+The complete convention — session refs, filing, linking, rewriting,
+verifying — is in [references/protocol.md](references/protocol.md).
 
 ## In this repository
 

@@ -5,13 +5,34 @@
 - A dispatch is a Git commit whose tree is the empty tree
   (`4b825dc642cb6eb9a060e54bf8d69288fbee4904`). Its message is the entire
   payload.
-- The commit SHA is a dispatch's only identity. Ref names carry no meaning.
+- The commit SHA is a dispatch's only identity. Refs exist to keep tips
+  findable and alive, never to carry meaning of their own.
+- Dispatch refs live under `refs/dispatches/`, never under `refs/heads/` or
+  `refs/tags/` — existing tooling assumes those namespaces hold code.
 - Parents are other dispatches: usually the one it follows; a regrouping
   dispatch may have several. Separate sessions produce separate threads and
   are never merged for chronology's sake — only when work actually converges.
 - Nothing is deleted or rewritten. A correction is a new dispatch that cites
   the SHA it corrects.
 - Record reviewable conclusions, not secrets or private chain-of-thought.
+
+## Session Ref
+
+Every writing session keeps one floating ref pointing at its latest dispatch:
+
+```bash
+ref="refs/dispatches/sessions/$sid"   # platform session ID, or any unique token
+```
+
+Use the platform's session identifier when one exists — where session
+transcripts are shareable, it cross-links the thread to the full transcript.
+Any opaque unique token works otherwise.
+
+A session ref has exactly one writer and only ever advances: it is a cursor,
+not a branch. It supplies the parent of the next dispatch, so no SHA has to
+survive in the model's context; it keeps the whole thread reachable for
+`git gc` and `git push`; and it leaves a findable tip even when a session's
+investigation never produced a code commit.
 
 ## Filing
 
@@ -23,12 +44,13 @@ commands and results, immutable `<commit>:<path>` references, final
 `path:line` locations, issue URLs. No structured trailers are required; the
 graph carries the structure, and SHAs cited in prose are exact.
 
-Create the object without touching the worktree, keeping `head` as the
-session's current thread tip:
+Read the parent from the session ref, create the object without touching the
+worktree, and advance the ref:
 
 ```bash
 empty=4b825dc642cb6eb9a060e54bf8d69288fbee4904
-head=$(git commit-tree "$empty" ${head:+-p "$head"} <<'EOF'
+head=$(git rev-parse -q --verify "$ref" || :)
+new=$(git commit-tree "$empty" ${head:+-p "$head"} <<'EOF'
 discovery: stacked discount codes drive totals negative
 
 Two 60% codes applied in sequence take the subtotal below zero before
@@ -36,7 +58,11 @@ shipping is added. Floor added in priceOrder; regression test in
 tests/checkout.test.ts.
 EOF
 )
+git update-ref "$ref" "$new" ${head:+"$head"}
 ```
+
+The expected-old-value on `update-ref` is a self-check, not a lock; nothing
+else writes this ref.
 
 Do not cite a code commit in a dispatch until that object is reachable from
 the remote the dispatch will be pushed to. If publishing code is outside the
@@ -49,7 +75,8 @@ Every code commit carries one trailer naming the thread tip it was built
 under:
 
 ```bash
-git commit --amend --no-edit --trailer "Dispatch-Head: $head"
+git commit --amend --no-edit \
+  --trailer "Dispatch-Head: $(git rev-parse "$ref")"
 ```
 
 The dispatches that belong to a commit are the ones reachable from its
@@ -62,7 +89,7 @@ git rev-list <head> --not <parent-heads...>
 Traversal stops there; nothing else defines the boundary. If a parent commit
 has no `Dispatch-Head`, the whole thread belongs to the commit that
 introduced it. A `Dispatch-Head` value is immutable evidence: it stays
-correct even after anchors move or branches are rewritten.
+correct even after refs move or branches are rewritten.
 
 ## Rewriting History
 
@@ -74,27 +101,25 @@ it. The original dispatches stay reachable through the graph, so a checker
 can walk behind the rewrite and confirm the regrouped commits still cover the
 recorded intent.
 
-## Anchoring And Transport
+## Transport
 
-Git reachability follows parent links, not trailer text. A thread cited only
-by trailers is invisible to `git gc` and cannot be pushed on its own, so pin
-each thread tip with an anchor ref:
+Push the session ref whenever the code it explains is pushed:
 
 ```bash
-git update-ref "refs/dispatches/$head" "$head"
-git push origin "$head:refs/dispatches/$head"
+git push origin "$ref"
 ```
 
-Naming the anchor after its own tip makes creation collision-free, but any
-name works — nothing reads it. There is no shared ref to contend for and no
-lease to take. Delete an anchor freely once its tip is reachable from a newer
-one.
-
-Default clone refspecs omit custom refs; consumers fetch them explicitly:
+Session refs only fast-forward and have one writer, so a plain push suffices;
+there is no shared ref and no lease. Default clone refspecs omit custom refs,
+so consumers fetch explicitly:
 
 ```bash
 git fetch origin '+refs/dispatches/*:refs/dispatches/*'
 ```
+
+A session ref may be deleted once its tip is reachable from another dispatch
+ref — for example after a later regrouping dispatch cites it — but there is
+no need to; unmoving refs are cheap.
 
 ## Verify And Render
 
