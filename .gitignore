@@ -1,5 +1,1 @@
 .DS_Store
-.evaluation-runs/
-.venv/
-__pycache__/
-*.py[cod]

@@ -26,9 +26,7 @@ ref="refs/dispatches/sessions/$sid"   # platform session ID, or any unique token
 
 Use the platform's session identifier when one exists — where session
 transcripts are shareable, it cross-links the thread to the full transcript.
-Any opaque unique token works otherwise. When a runner or harness exports
-`DISPATCH_REF`, use that exact ref as the session ref instead of minting one;
-the name still carries no meaning, but the runner knows where to look.
+Any opaque unique token works otherwise.
 
 A session ref has exactly one writer and only ever advances: it is a cursor,
 not a branch. It supplies the parent of the next dispatch, so no SHA has to
