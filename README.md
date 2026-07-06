@@ -1,14 +1,13 @@
 # Dispatches
 
-You receive a pull request. The diff shows what changed, and a well-written
-description should tell you why. But when the author is a coding agent, the
+You receive a pull request. The diff shows what changed, **and a well-written
+description should tell you why**. But when the author is a coding agent, the
 description gets written at the end — after hours of work in which the
-context that shaped each change has been compacted away — so what you get is
-usually a competent restatement of the diff. The things a reviewer actually
-needs are exactly the things that go missing: what was surprising, what was
+context that shaped each change has been compacted away.
+
+What you need is exactly the things that go missing: what was surprising, what was
 tried and abandoned, which requirements only emerged mid-task. Dispatches
-captures those the moment they happen, as plain Git history travelling with
-the code.
+gives your agent a way to **capture those the moment they happen** and records them alongside (but not inside) the commits they produce.
 
 ## How it works
 
@@ -22,7 +21,7 @@ Partway through, it hits something the prompt never anticipated — the kind of
 thing a human author would flag for a reviewer. It files a dispatch: an
 ordinary Git commit that carries no files, whose message is the finding.
 
-```text
+```shell
 $ git cat-file -p 41d2aa7
 tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
 parent 8c90211de5b1f0c2ae7be...
@@ -41,7 +40,7 @@ The `parent` is the dispatch before it, so a session's dispatches form a
 thread. When the work lands, the code commit names the dispatch it was built
 under:
 
-```text
+```diff
 $ git show 9f31c2e
 commit 9f31c2e4c1a86e02d97f4...
 Author: agent <agent@example.com>
