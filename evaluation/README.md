@@ -49,13 +49,31 @@ PR Replay traces contain the supervisor's accepted patch and historical review
 oracle. The private `lpu-pr-corpus` is supported only through external bundle
 paths and must not be copied into this repository.
 
+## Frozen wire contract
+
+Several spellings are baked into completed calibration artifacts, the
+recommended rejudging of retained generations, and the PR Replay export
+contract, so this harness does not modernize them:
+
+- the treatment condition label and artifact keys (`handover`, `handoverRef`,
+  `handoverEvents`, `meanHandoverTotalScore`, and relatives);
+- the calibration seed `handover-pr-description-v1`;
+- the per-case ref namespace `refs/dispatches/v1/session/`, which the PR
+  Replay exporter filters on. Under the current protocol, ref names carry no
+  meaning, so this is a wire label, not a version claim.
+
+Renaming any of these orphans every retained artifact; do not touch them
+without writing a migration. The ledger validator is also deliberately
+stricter than the protocol: a replay session is a single writer, so the
+harness rejects merge parents and non-linear chains outright.
+
 ## Install and check
 
 The harness is standard-library Python 3.11+. An editable install is optional;
 all commands work with `PYTHONPATH`:
 
 ```sh
-PYTHONPATH=evaluation/src python -m handover_eval doctor --pr-replay ../pr-replay
+PYTHONPATH=evaluation/src python -m dispatches_eval doctor --pr-replay ../pr-replay
 PYTHONPATH=evaluation/src python -m unittest discover -s evaluation/tests -v
 ```
 
@@ -84,7 +102,7 @@ to make a skill trial pass.
 the exact custom ref, and seals authorized artifacts before anything is deleted:
 
 ```sh
-PYTHONPATH=evaluation/src python -m handover_eval replay \
+PYTHONPATH=evaluation/src python -m dispatches_eval replay \
   --pr-replay ../pr-replay \
   --bundle /path/to/public-bundle \
   --prepared-root ../pr-replay/.prepared \
@@ -100,7 +118,7 @@ objects even though PR Replay correctly forbids code commits and pushes.
 To seal a successful retained run produced elsewhere:
 
 ```sh
-PYTHONPATH=evaluation/src python -m handover_eval export \
+PYTHONPATH=evaluation/src python -m dispatches_eval export \
   --bundle /path/to/bundle \
   --run /path/to/trial \
   --workspace /path/to/trial/workspace \
@@ -111,11 +129,11 @@ PYTHONPATH=evaluation/src python -m handover_eval export \
 ## Generate and judge
 
 ```sh
-PYTHONPATH=evaluation/src python -m handover_eval generate \
+PYTHONPATH=evaluation/src python -m dispatches_eval generate \
   --case .evaluation-runs/sealed-case \
   --output .evaluation-runs/generated
 
-PYTHONPATH=evaluation/src python -m handover_eval judge \
+PYTHONPATH=evaluation/src python -m dispatches_eval judge \
   --case .evaluation-runs/sealed-case \
   --generation .evaluation-runs/generated \
   --seed handover-pr-description-v1 \
@@ -141,7 +159,7 @@ a sibling `/workspace/pr-replay` checkout is `../../pr-replay`.
 Then run:
 
 ```sh
-PYTHONPATH=evaluation/src python -m handover_eval loop \
+PYTHONPATH=evaluation/src python -m dispatches_eval loop \
   --config .evaluation-runs/experiment.json \
   --output .evaluation-runs/optimization
 ```
@@ -200,11 +218,11 @@ heads, and network-isolated validation recipes for the two fixed cohorts.
 Capture and independently revalidate either file with:
 
 ```sh
-PYTHONPATH=evaluation/src python -m handover_eval capture-corpus \
+PYTHONPATH=evaluation/src python -m dispatches_eval capture-corpus \
   --recipes evaluation/corpus/capture-recipes.json \
   --pr-replay /path/to/clean/pr-replay \
   --output .evaluation-runs/public-corpus
-PYTHONPATH=evaluation/src python -m handover_eval revalidate-corpus \
+PYTHONPATH=evaluation/src python -m dispatches_eval revalidate-corpus \
   --capture .evaluation-runs/public-corpus/capture.json \
   --pr-replay /path/to/clean/pr-replay \
   --prepared-root .evaluation-runs/public-prepared \

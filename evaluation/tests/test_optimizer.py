@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from handover_eval.optimizer import validate_candidate_skill
-from handover_eval.util import EvaluationError
+from dispatches_eval.optimizer import validate_candidate_skill
+from dispatches_eval.util import EvaluationError
 
 
 VALID = """---

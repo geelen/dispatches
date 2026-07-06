@@ -3,7 +3,7 @@
 These are engineering results and two public calibrations completed from
 2026-07-01 through 2026-07-03. The current 20-case run produced only two
 eligible paired comparisons, which is still too little evidence to estimate
-whether Handover improves pull request descriptions. Ignored raw artifacts
+whether Dispatches improves pull request descriptions. Ignored raw artifacts
 remain under `.evaluation-runs/` on the machine that produced them.
 
 ## Current 20-case result
@@ -19,7 +19,7 @@ All 20 coding-agent implementations reached PR Replay's `complete` state and
 passed their independent validation recipes. This is the clearest operational
 improvement over the earlier replay, where only 5/10 implementations validated.
 It means the description experiment received usable implementations; it does
-not by itself say that Handover improved their descriptions.
+not by itself say that Dispatches improved their descriptions.
 
 Eighteen cases passed the harness integrity boundary. Two valid implementations
 were excluded before scoring: Shuttle used a ledger subject outside the
@@ -30,7 +30,7 @@ the preserved run result.
 
 Only two description comparisons were stable across generation repeats and
 both blind A/B orders. Lip Gloss #253 was a tie on development. Clap #5181 was
-a Handover win on locked test, with a +1.5 total-score delta and zero
+a Dispatches win on locked test, with a +1.5 total-score delta and zero
 factual-support delta. The other 18 cases were ineligible: two failed integrity
 and 16 changed winner or correctness signals across repeats or order swaps. The
 locked-test summary's 12 unsupported-treatment-claim count is the sum of claim
@@ -39,7 +39,7 @@ does not mean 12 distinct claims or describe the six ineligible test cases.
 
 The Clap win also needs a qualitative caveat. Both descriptions scored only
 2–3/4 on factual support and contained unsupported claims about accepted number
-syntax or measured size. Handover won because it exposed the scanner's exact
+syntax or measured size. Dispatches won because it exposed the scanner's exact
 grammar boundaries and the central reviewer risk more clearly than baseline,
 not because it produced a fully reliable description.
 
@@ -53,7 +53,7 @@ split is now consumed; any optimization informed by these outcomes needs a new
 locked split for an unbiased final evaluation.
 
 Two directional near-misses illustrate why the eligible count is so low. Both
-generation repeats preferred Handover for Go Task and baseline for tRPC, but
+generation repeats preferred Dispatches for Go Task and baseline for tRPC, but
 each failed the cross-repeat unsupported-claim-presence gate. A winner-only
 reading would therefore be 1–1 on those two cases, while the configured strict
 reading scores neither. The smallest useful follow-up is to rejudge the
@@ -207,7 +207,7 @@ The recorded status is `champion-rejected-on-development`; nothing was copied
 to a promoted artifact or adopted into the canonical skill or prompt. The run
 demonstrates that the harness rejects invalid implementations and unstable
 judgments, but it cannot support a positive, negative, or tie conclusion about
-the value of Handover provenance. Because the locked split has now been
+the value of Dispatches provenance. Because the locked split has now been
 consumed, any future optimization informed by these outcomes needs a newly
 locked final-test split for an unbiased final evaluation.
 

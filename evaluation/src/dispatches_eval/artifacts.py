@@ -116,7 +116,7 @@ def export_replay_case(
     bundle_directory: Path,
     run_directory: Path,
     workspace: Path,
-    handover_ref: str,
+    dispatch_ref: str,
     output: Path,
     skill_path: Path,
     allow_unvalidated: bool = False,
@@ -219,7 +219,7 @@ def export_replay_case(
     }
 
     ledger_manifest = export_ledger(
-        workspace, handover_ref, output / "handover", skill_path=skill_path
+        workspace, dispatch_ref, output / "handover", skill_path=skill_path
     )
     events_path = output / "handover" / "events.jsonl"
     artifacts["handoverEvents"] = {

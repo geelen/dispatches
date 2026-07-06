@@ -6,12 +6,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from handover_eval.corpus import (
+from dispatches_eval.corpus import (
     _revalidation_case_identity,
     load_capture_recipes,
     revalidate_public_corpus,
 )
-from handover_eval.util import (
+from dispatches_eval.util import (
     EvaluationError,
     sha256_file,
     sha256_tree,
@@ -190,9 +190,9 @@ class CorpusRecipeTests(unittest.TestCase):
             pr_replay = root / "pr-replay"
             pr_replay.mkdir()
             with (
-                patch("handover_eval.corpus._bun_executable", return_value="bun"),
+                patch("dispatches_eval.corpus._bun_executable", return_value="bun"),
                 patch(
-                    "handover_eval.corpus._revalidation_runner_identity",
+                    "dispatches_eval.corpus._revalidation_runner_identity",
                     return_value=runner_identity,
                 ),
             ):
