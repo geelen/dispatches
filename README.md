@@ -148,6 +148,9 @@ verifying — is in [references/protocol.md](references/protocol.md).
 - [git-memento](https://github.com/mandel-macaque/memento) stores cleaned agent
   transcripts as Git notes attached to code commits, whereas Dispatches stores
   selected findings as independent objects that can exist without a code commit.
+- [ndrstnd](https://github.com/truizlop/ndrstnd) reconstructs an evidence-linked
+  review narrative from the finished diff at review time, whereas Dispatches
+  records findings first-person at the moment they happen.
 - [Radicle Collaborative Objects](https://radicle.xyz/guides/protocol) provide
   general signed social artifacts within Radicle's peer-to-peer collaboration
   protocol, whereas Dispatches narrowly preserves agent findings in ordinary
