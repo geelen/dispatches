@@ -164,3 +164,7 @@ verifying — is in [references/protocol.md](references/protocol.md).
   reviewer consumes dispatches.
 - [references/evaluation.md](references/evaluation.md) — forward tests of an
   earlier revision of the protocol.
+- [evaluation/README.md](evaluation/README.md) — an optional, reproducible
+  harness that measures whether dispatches improve PR descriptions.
+- [evaluation/RESULTS.md](evaluation/RESULTS.md) — calibration write-ups; the
+  effect measurement is so far inconclusive.
